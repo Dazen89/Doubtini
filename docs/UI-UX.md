@@ -1,0 +1,104 @@
+# Doubtini – Interfaccia ed esperienza utente
+
+Revisione 1.1 – 2026-12-04
+
+## UX-001 – Principi
+
+L'assistenza alla scelta precede la consultazione cronologica. Accesso rapido alla registrazione. Evitare schermate dense, campi specialistici obbligatori, statistiche generali sul consumo e classifiche annuali. Usare componenti accessibili, etichette leggibili, indicatori numerici oltre al colore e target touch adeguati.
+
+## UX-002 – Navigazione
+
+Barra inferiore con Home, Bevande, Locali, Diario. Impostazioni accessibili separatamente dalla Home. Azione «Nuova esperienza» facilmente raggiungibile da tutte le quattro sezioni. Da dettaglio bevanda/locale, precompilare rispettivamente il prodotto/locale. Tutti i percorsi devono permettere di tornare indietro senza perdita inattesa di dati; per modifiche non salvate prevedere conferma quando necessario.
+
+```mermaid
+flowchart TD
+  A[Home] --> R[Ricerca generale]
+  A --> S[Impostazioni]
+  B[Bevande] --> P[Dettaglio bevanda]
+  C[Locali] --> L[Dettaglio locale]
+  D[Diario] --> E[Dettaglio esperienza]
+  R --> P
+  R --> L
+  A --> L
+  P --> H[Storico filtrato]
+  L --> H
+  H --> E
+  E --> M[Modifica esperienza]
+  A --> N[Nuova esperienza]
+  B --> N
+  C --> N
+  D --> N
+  P --> N
+  L --> N
+```
+
+## UX-003 – Home contestuale
+
+La ricerca generale e la nuova esperienza sono disponibili in tutti gli stati.
+
+- Locale riconosciuto: mostrare nome, ultima esperienza (data, bevanda, voto, eventuale nota/foto), elenco bevande consumate con medie, ultimi voti e conteggi. Accesso al dettaglio locale.
+- Più locali compatibili: mostrare candidati, lasciare selezionare il locale; nessuna associazione automatica ambigua.
+- Nessun locale riconosciuto: ricerca, esperienze recenti, nuova esperienza.
+- Permesso assente o posizione non disponibile: stessa operatività manuale, messaggio non bloccante quando utile. Distinguere l'impossibilità di rilevare la posizione dal fatto che non ci siano locali noti.
+- Primo avvio senza esperienze: breve spiegazione del valore dell'app e invito a registrare la prima esperienza.
+
+## UX-004 – Ricerca generale
+
+Ricerca su prodotti (nome/produttore) e locali (nome), distinguendo i due tipi di risultato. Aprire il dettaglio corrispondente; ricerca indipendente dai permessi di localizzazione.
+
+## UX-005 – Geolocalizzazione
+
+Chiedere il permesso in un contesto comprensibile; consentire di proseguire senza. Non mostrare richieste ripetute a ogni apertura dopo un rifiuto. Un locale suggerito è sempre modificabile/rimuovibile nella registrazione. La posizione non deve sovrascrivere una selezione esplicita.
+
+## UX-006 – Stile
+
+Vedere `BRAND.md`. Temi chiaro, scuro e automatico. Le bozze concettuali discusse non sono asset o layout pixel-perfect vincolanti.
+
+## UX-007 – Bevande
+
+Elenco delle anagrafiche, ricerca per nome/produttore, filtro categoria (Tutte, Cocktail, Vino, Birra, Distillato, Analcolico, Altro), ordinamento per nome, media, numero esperienze. Mostrare nome, categoria, eventuale produttore, media, ultimo voto e conteggio. Accesso al dettaglio; prodotti senza esperienze restano visibili con stato «Nessuna esperienza». Stato vuoto distinto da nessun risultato di ricerca.
+
+## UX-008 – Dettaglio bevanda
+
+Mostrare nome, categoria e informazioni identificative disponibili, media complessiva, ultimo voto, conteggio. Raggruppare esperienze per locale e «Senza locale», con media, ultimo voto e conteggio del gruppo. Ordinamento di riferimento per media decrescente. Consentire accesso allo storico completo o filtrato per gruppo; rinominare prodotto; creare nuova esperienza con prodotto precompilato. Nessun comando di eliminazione o modifica altri attributi del prodotto.
+
+## UX-009 – Locali
+
+Ricerca per nome, elenco locali, conteggio esperienze e prodotti distinti. Evidenziare il locale o i candidati nelle vicinanze, senza confondere un'indicazione di prossimità con certezza di presenza. Non duplicare i record nell'archivio. Nessun rating complessivo del locale.
+
+## UX-010 – Dettaglio locale
+
+Nome, conteggi, ultima esperienza con data e voto, prodotti consumati con media, ultimo voto e conteggio nel locale. Ordinamento di riferimento per media decrescente. Selezionare un prodotto per accedere al relativo storico nel locale. Nuova esperienza con locale precompilato. Menu gestione per rinomina ed eliminazione, con conferma esplicita e numero esperienze da cancellare.
+
+## UX-011 – Diario
+
+Esperienze ordinate per data di consumo decrescente e raggruppate per mese. Ricerca testuale; filtri categoria, locale (incluso senza locale), periodo e valutazione. Mostrare bevanda, locale o «Senza locale», data/ora, voto, eventuale nota sintetica, foto se presente altrimenti icona di categoria. Accedere al dettaglio. Le ricerche e i filtri combinati devono produrre uno stato vuoto comprensibile.
+
+## UX-012 – Dettaglio esperienza
+
+Mostrare bevanda e informazioni identificative, eventuale locale, data/ora, voto, foto, note e prezzo se presenti. Consentire modifica e cancellazione della singola esperienza con conferma; non cancellare l'anagrafica prodotto. In caso di foto assente non mostrare un'immagine stock spacciata per una foto personale.
+
+## UX-013 – Nuova esperienza / modifica
+
+Schermata unica; non imporre un wizard. Flusso di riferimento:
+
+1. Cercare e selezionare bevanda esistente o scegliere di crearne una. Solo per nuovo prodotto: nome, categoria, produttore se pertinente e altri campi facoltativi espandibili.
+2. Assegnare voto 1–5 con mezze stelle. Non salvare con voto mancante; non preselezionare una valutazione arbitraria per una nuova esperienza.
+3. Eventuale locale (autocompletamento o creazione tramite solo nome); suggerimento geografico confermabile/cambiabile/rimuovibile.
+4. Data/ora precompilate ma modificabili. Foto facoltativa (fotocamera o galleria), prezzo e note.
+5. Salvare dopo validazione; mostrare errori comprensibili senza perdere i dati compilati. Annullare la cattura/selezione della foto non annulla il resto della compilazione.
+
+Con una bevanda già registrata, non richiedere nuovamente categoria o dati identificativi. Nella modifica, caricare i dati della singola esperienza, senza sovrascrivere altre esperienze.
+
+## UX-014 – Impostazioni
+
+- Esporta backup, ripristina backup, data ultima esportazione riuscita (o «Mai effettuato»).
+- Interruttore riconoscimento automatico locali; se disattivato non effettuare rilevamenti automatici.
+- Tema: chiaro, scuro, automatico (sistema).
+- Versione app e modalità archiviazione locale.
+
+Ripristino: avvertire della sostituzione integrale dei dati, con conferma e possibilità di annullare prima della sostituzione. Mostrare esito reale, non successo anticipato. Segnalare che un backup contiene dati personali.
+
+## Stati trasversali
+
+Prevedere caricamento quando necessario, contenuto vuoto, errore recuperabile e conferme per operazioni distruttive. Gli elementi cliccabili devono svolgere la funzione prevista, non essere solamente decorativi. Non introdurre grafici, animazioni elaborate o schermate ulteriori senza necessità.

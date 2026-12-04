@@ -1,0 +1,71 @@
+# Doubtini – Registro delle decisioni
+
+Revisione 1.1 – 2026-12-04
+
+Registro consolidato dalla conversazione progettuale. Non attribuisce date individuali non verificate alle singole decisioni. Distinguere le approvazioni del proprietario, le scelte tecniche di riferimento e i dettagli aggiunti durante la redazione. Gli ultimi due gruppi non autorizzano modifiche del perimetro.
+
+## Decisioni approvate
+
+| ID | Decisione |
+|---|---|
+| D-001 | Assistente alla scelta; diario come fonte delle informazioni. |
+| D-002 | Recupero e confronto delle esperienze; nessun suggerimento predittivo nella v1.0. |
+| D-003 | Esperienze anche fuori da un locale, inclusa casa; locale facoltativo. |
+| D-004 | Consultazione per locale e per bevanda entrambe centrali. |
+| D-005 | Storico completo; evidenziare media e ultimo voto. |
+| D-006 | Voto obbligatorio 1–5 con mezze stelle (minimo 1). |
+| D-007 | Una sola foto per esperienza, facoltativa, da fotocamera o galleria. |
+| D-008 | Coordinate dei locali e riconoscimento solo con app aperta; niente notifiche/background. |
+| D-009 | Campi prodotto ed esperienza come FUN-001/011; informazioni specifiche facoltative. |
+| D-010 | Locale: solo nome da digitare, coordinate facoltative automatiche; inserimento manuale, niente ricerca esterna. |
+| D-011 | Autocompletamento; niente accorpamento nella v1.0. |
+| D-012 | Eliminare un locale elimina tutte le sue esperienze; prodotti e altre esperienze restano. |
+| D-013 | Non eliminare prodotti; al massimo rinominarli; conservarli anche senza esperienze. |
+| D-014 | Backup/ripristino manuale completo di foto; ripristino sostitutivo previa conferma, non merge. |
+| D-015 | Possibile centralizzazione futura con account, senza anticiparne lo sviluppo. |
+| D-016 | Home, Bevande, Locali, Diario e impostazioni separata; nuova esperienza raggiungibile dalle sezioni. |
+| D-017 | Ricerca e filtri Bevande, ricerca per produttore, ordinamenti, conteggio esperienze, nessun rating globale locale, precompilazione da dettaglio. |
+| D-018 | Diario cronologico raggruppato per mese con filtri; registrazione a schermata unica, modifica/eliminazione esperienza, impostazioni e temi. |
+| D-019 | Entità `Product`, tabella `products`, FK `product_id`; interfaccia v1.0 «Bevande»; eventuale cibo futuro, non implementato. |
+| D-020 | Palette Wine & Gold, temi chiaro/scuro/automatico. |
+| D-021 | Icona fusione punto interrogativo-calice, con priorità alla riconoscibilità del punto interrogativo. |
+| D-022 | Repository GitHub pubblico; dati degli utenti sempre privati/locali nella v1.0; distribuzione APK e licenza sono decisioni separate. |
+
+## Baseline tecnica emersa dalla discussione
+
+Stack Kotlin/Compose/Material 3/Room/DataStore/MVVM+Repository/Navigation Compose, UUID, timestamp, rating intero raddoppiato, prezzo in centesimi di euro, foto private su file con compressione, backup JSON+ZIP `.doubtini`. Queste proposte sono state considerate implicitamente approvate durante il passaggio alla grafica; non c'è stata approvazione puntuale di ogni dettaglio. Sono baseline per Codex, non prescrizioni immutabili sulle versioni o implementazioni. Il progetto reale va ispezionato prima di modificare la configurazione.
+
+## Scelte di consolidamento, aggiunte per rendere i requisiti operativi
+
+Non tutte sono state discusse individualmente; sono dichiarate qui affinché il proprietario possa verificarle. Le prime implementazioni devono rispettare lo scope e documentare eventuali alternative.
+
+- C-001: uso di nome `Product` per tutti i livelli tecnici; `producer` comprende birrificio; codici categoria stabili in inglese. Nessun campo food/drink ora.
+- C-002: timestamp epoch ms UTC, data consumo per ultima esperienza, tie-break deterministico `created_at`/ID; media aritmetica non ponderata con un decimale a schermo, ordinamento sul valore reale. Nessuna media fittizia quando non esistono esperienze.
+- C-003: anagrafiche omonime consentite (evitare vincoli che confondano prodotti/locali diversi); niente fuzzy matching avanzato nella prima versione. Autocompletamento è il presidio iniziale.
+- C-004: modifica esperienza comprende la correzione di prodotto e locale associati; nessuna modifica degli altri attributi di prodotto già registrato. Rinomina locale consentita; revisione delle coordinate da definire.
+- C-005: nessun voto preimpostato in nuova esperienza; foto sostituibile/rimuovibile. Un locale suggerito è sempre revocabile, e le selezioni esplicite prevalgono sulla posizione.
+- C-006: JSON di backup include tutti i record e foto; le preferenze di dispositivo (tema, interruttore, data ultima esportazione) non sono incluse nel perimetro obbligatorio. Formato iniziale senza cifratura, con avviso privacy; nessun merge.
+- C-007: dettagli di sicurezza e robustezza (staging foto, validazione backup, protezione ZIP, transazioni, pulizia orfani, no log sensibili, niente migrazioni distruttive). La cancellazione interessa solo copie private, non originali della galleria.
+- C-008: esadecimali e ruoli cromatici da bozze precedenti, da rifinire per contrasto; logo non definitivo. Navigazione e layout sono funzionali, non specifiche pixel-perfect.
+- C-009: roadmap proposta, struttura dei package indicativa, uso del Gradle Wrapper e test per incremento. Non è stato creato codice né verificato il progetto reale.
+- C-010: riconoscimento anche al ritorno in primo piano, richiesta limitata nel tempo; niente rilevamenti automatici quando disabilitato; nessun aggiornamento automatico delle coordinate già salvate.
+
+- C-011: controlli di sicurezza Git prima della pubblicazione, fixture sintetiche e asset autorizzati, esclusioni mirate dei file locali e di firma. Non è stato ispezionato il repository né modificato il suo `.gitignore`.
+
+## Punti ancora aperti
+
+| ID | Questione | Indicazione |
+|---|---|---|
+| O-001 | min/target/compile SDK, Gradle e versioni librerie | Ispezionare progetto esistente e compatibilità. |
+| O-002 | Provider posizione, raggio, accuratezza, freschezza, timeout | Definire e verificare su dispositivo, inclusi locali adiacenti. |
+| O-003 | Correzione/riacquisizione delle coordinate di un locale già registrato | Definire prima di esporre questa azione; non modificarle silenziosamente. |
+| O-004 | Risoluzione, formato, compressione foto e gestione EXIF | Testare leggibilità delle etichette e uso memoria. |
+| O-005 | Contratto JSON esatto, limiti import, checksum e versione formato | Definire prima della fase backup; garantire compatibilità e recupero. |
+| O-006 | Eventuale cifratura backup | Non prevista nella proposta iniziale; valutare se richiesta, informare utente. |
+| O-007 | Logo finale, adaptive icon, font marchio | Da creare; punto interrogativo prevalente. |
+| O-008 | Dettagli visuali, ordinamenti a parità di voto e gestione del fuso originale | Preferire default semplici, documentare se rilevanti. |
+| O-009 | Configurazione di firma e distribuzione APK | Definire sul progetto reale, senza committare segreti. |
+| O-010 | Conferma della semantica di modifica associazioni e dati extra già registrati | Riferimento C-004; eventuali ampliamenti richiedono approvazione. |
+| O-011 | Licenza del codice e degli asset, eventuali regole di contribuzione e pubblicazione APK | Decisione separata del proprietario; non scegliere una licenza né pubblicare release automaticamente. |
+
+L'obiettivo di inserimento in circa 20 secondi è una proposta di usabilità, non una SLA. Nessuna funzionalità futura è obbligatoria ora. Quando una decisione viene presa, aggiornare i requisiti interessati e questo registro.

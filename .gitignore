@@ -1,0 +1,49 @@
+# Android Studio / IntelliJ
+*.iml
+.idea/
+
+# Gradle
+.gradle/
+**/build/
+local.properties
+
+# Android build
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Signing keys
+*.jks
+*.keystore
+*.p12
+keystore.properties
+key.properties
+
+# Secrets and credentials
+.env
+.env.*
+!.env.example
+secrets.properties
+
+# Local databases
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# Doubtini personal data
+*.doubtini
+/backups/
+/photos/
+/exports/
+
+# Temporary files
+*.log
+*.tmp
