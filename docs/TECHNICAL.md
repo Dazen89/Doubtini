@@ -64,6 +64,24 @@ Le schermate iniziali sono prive di dati e di I/O; non richiedono ancora ViewMod
 
 I colori Material 3 sono espliciti in entrambi i temi e non usano colori dinamici; le barre di sistema seguono il tema selezionato. Testi italiani in `strings.xml`, versione visualizzata da una risorsa generata dal `versionName` Gradle, icone di navigazione vettoriali disegnate nel progetto. Le risorse launcher Android restano quelle esistenti. I test di esempio sono sostituiti da test mirati a temi, contrasto, navigazione, ricreazione e testo ingrandito. Esiti effettivi e limiti nel README.
 
+## Persistenza locale della fase 2 (2026-12-08)
+
+Room runtime/compiler 2.8.5 e KSP 2.3.15, con coroutine Android 1.9.0 dichiarate direttamente perché usate dal livello dati. Room 2.8 richiede min SDK 23 e Kotlin almeno 2.0, compatibili con min 24 e Kotlin/Compose compiler 2.2.10 del progetto ([note Room](https://developer.android.com/jetpack/androidx/releases/room), [release KSP](https://github.com/google/ksp/releases)). Nessun plugin Room Gradle aggiuntivo: il compilatore esporta lo schema con `room.schemaLocation`; lo stesso snapshot è incluso solo negli asset dei test Android. Compatibilità effettiva confermata dalle build debug/release con la toolchain esistente.
+
+`DoubtiniApplication` espone un solo `DiaryRepository` inizializzato in modo lazy. L'implementazione `RoomDiaryRepository` usa quattro DAO (prodotti, locali, esperienze e statistiche) e la singola istanza DB; nessuna schermata accede a Room e nessun dato è precaricato. Le operazioni Room sono suspend/Flow e le scritture correlate usano `withTransaction`. La shell UI resta quella della fase 1; ViewModel e registrazione via interfaccia saranno collegati nella fase 3. La costruzione lazy non apre un database al solo avvio della shell.
+
+Il database ha nome stabile `doubtini.db` e versione 1; schema esportato e trigger supplementari sono descritti in DATABASE.md. Non sono presenti `allowMainThreadQueries`, fallback distruttivi, cancellazione/ripristino automatico del file, seed o client remoti. In caso di versione non gestita si conserva il file e si richiede una migrazione esplicita.
+
+## Backup Android e aggiornamenti Alpha
+
+Prima di usare il repository persistente sono stati impostati `allowBackup=false` e divieti espliciti in entrambi i formati di regole: legacy per API 24–30 e cloud/device-transfer separati per API 31+. Tutti i domini di storage standard e device-protected sono esclusi. La sola flag non è sufficiente su ogni produttore per il trasferimento fra dispositivi ([documentazione Android](https://developer.android.com/identity/data/autobackup)); i test leggono flag e XML effettivamente impacchettati. Questo non implementa esportazione o ripristino manuale, che restano alla fase 6.
+
+Application ID `it.dos.doubtini`, versione 1.0/codice 1 e configurazione debug restano invariati. Confrontato con `apksigner` il certificato pubblico dell'APK locale precedente con quello della fase 2: coincidente. Nessuna chiave generata, copiata nel repository o cambiata per questa fase. La chiave debug locale deve essere conservata fuori da Git per continuare gli aggiornamenti; un altro ambiente può avere una chiave diversa. Non è stato confrontato il certificato dell'installazione sul Galaxy A54, che non era collegato.
+
+Aggiornare le Alpha con installazione sostitutiva compatibile (es. `adb install -r`), preservando ID, chiave e nome DB; non disinstallare né cancellare dati per risolvere un problema di migrazione. Future modifiche di schema richiederanno incremento versione, migrazione esplicita e test dei dati esistenti prima della pubblicazione. Backup automatici disabilitati e backup manuale non ancora implementato significano che disinstallazione, cancellazione dati o perdita del dispositivo non sono recuperabili tramite l'app.
+
+Il Samsung Galaxy A54 è il riferimento principale per le prove manuali, come richiesto dal proprietario. I test strumentali con fixture devono restare sull'emulatore: il runner connected Gradle può rimuovere l'app e i suoi dati. Non eseguire questo flusso sul telefono che contiene dati reali.
+
 ## Localizzazione
 
 Usare i servizi di posizione Android disponibili; scegliere l'implementazione dopo verifica del target e delle dipendenze. Non usare Google Maps/Places o geocoding remoto per identificare locali. Un provider di posizione del dispositivo non equivale a un catalogo di attività commerciali.

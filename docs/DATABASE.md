@@ -103,3 +103,21 @@ Esempio test: Negroni al locale A con voti 5, 2, 4 -> media 11/3 ≈ 3,7, ultimo
 ## Estensioni future
 
 UUID, timestamp, repository e backup versionato agevolano una futura migrazione verso account e API. Non equivalgono a una sincronizzazione già implementata; conflitti, eliminazioni remote e proprietà dei record saranno progettati separatamente.
+
+## Implementazione della fase 2 – 2026-12-08
+
+Schema iniziale Room **versione 1**, file privato stabile `doubtini.db`; nessun database applicativo era presente nella fase 1. Lo snapshot strutturale, privo di record, è tracciato in `app/schemas/it.dos.doubtini.data.local.DoubtiniDatabase/1.json`. Le entity Room sono interne al livello dati; i modelli `Product`, `Venue`, `Experience` e il contratto `DiaryRepository` appartengono al dominio.
+
+Tutti i campi delle tre tabelle di riferimento sono presenti. UUID canonici minuscoli generati localmente; timestamp in millisecondi epoch, consumo indipendente dalla creazione; voto intero raddoppiato; prezzo `Long?` in centesimi. Nome e testi facoltativi sono ripuliti ai margini; un testo facoltativo vuoto diventa null. Le categorie sono i sei codici documentati, con attributi pertinenti soltanto alla categoria. Non sono aggiunti vincoli di unicità sui nomi o limiti temporali arbitrari al consumo.
+
+Room genera PK, NOT NULL, FK prodotto RESTRICT e locale CASCADE, indici singoli su prodotto/locale/consumo e composto `(product_id, venue_id, consumed_at)`. Le annotazioni Room non espongono CHECK: `SchemaGuards` installa tramite callback `onOpen` trigger di validazione per UUID, nomi, categorie/attributi, coordinate, voto, prezzo e timestamp. I trigger proteggono inoltre identità/data di creazione, impediscono cancellazioni di prodotti anche senza esperienze, sostituzioni per ID e modifica degli attributi identificativi del prodotto diversi dal nome. Non vengono ricreate tabelle o alterati gli schemi generati da Room.
+
+La stessa callback configura esplicitamente le FK nel pool Android con `setForeignKeyConstraintsEnabled(true)`, affinché anche le connessioni di lettura WAL riportino la stessa configurazione del writer Room. Attivazione, azioni FK e indici sono verificati sul database realmente aperto.
+
+Questi trigger integrano lo snapshot Room ma **non sono inclusi nel suo JSON**: sono parte del contratto dello schema 1, con definizioni nel sorgente e test dedicati. Cambi futuri delle regole o della struttura richiedono una valutazione esplicita di versione/migrazione e dei trigger preesistenti; non basta modificare un `CREATE TRIGGER IF NOT EXISTS`.
+
+Gli inserimenti DAO usano ABORT. Il repository valida prima della scrittura e può inserire prodotto/locale nuovi ed esperienza in un'unica transazione; un errore non lascia anagrafiche parziali. La cancellazione del locale è transazionale e conserva tutti i prodotti, le altre esperienze e il gruppo senza locale. Nessuna API di cancellazione prodotto o `REPLACE` è esposta. I campi foto restano riservati: nella fase 2 il repository accetta solo foto null e, se trova riferimenti inattesi a foto di un locale, rifiuta la cancellazione fino all'introduzione della gestione storage.
+
+Le aggregazioni sono query osservabili `Flow`, senza valori denormalizzati: media non arrotondata, conteggio, ID/data/voto dell'ultima esperienza; gruppi prodotto-locale e null distinti. Il confronto del contesto null usa `venue_id IS :venueId`, non un filtro che significhi tutti i locali. I pareggi seguono consumo, creazione, ID decrescenti. Il locale espone conteggio esperienze/prodotti distinti e ultima esperienza, senza voto medio globale.
+
+Non sono introdotte migrazioni fra versioni perché questa è la prima versione del DB. Non esiste fallback distruttivo: una versione sconosciuta senza percorso di migrazione fallisce conservando il file. I test coprono riapertura con dati, apertura dello snapshot 1, rifiuto di una versione non supportata senza perdita dei record, FK/indici, scritture invalide, rollback, duplicati e aggregazioni. Esiti effettivi nel README.

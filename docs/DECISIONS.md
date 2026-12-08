@@ -80,3 +80,15 @@ Richiesta esplicita del proprietario: implementare esclusivamente la fase 1, con
 - I-004: stati vuoti statici e nessuna sorgente dati; ViewModel e repository saranno introdotti quando avranno una responsabilità concreta. Nessun dato dimostrativo permanente.
 - I-005: ruoli Wine & Gold espliciti, colori dinamici disattivati, contenuti scorrevoli e risorse testuali italiane. Icone UI vettoriali del progetto; nessuna modifica alle risorse launcher. Valori cromatici e contrasto verificabili automaticamente.
 - I-006: dopo l'errore effettivo `InputManager.getInstance` su API 37, aggiornare solo Espresso a 3.7.0 e AndroidX JUnit a 1.3.0 per eseguire i test UI. Toolchain e dipendenze applicative preesistenti restano invariate; motivazione e fonte in TECHNICAL.md.
+
+## Indicazioni operative e fase 2 – 2026-12-08
+
+Il proprietario conferma installazione/avvio della fase 1 su emulatore e Samsung Galaxy A54; quest'ultimo diventa il riferimento per le verifiche manuali. Priorità operativa: Alpha utilizzabile sul campo, funzionalità/stabilità/integrità prima delle rifiniture estetiche. Non cambia il perimetro del prodotto né autorizza l'avvio automatico della fase 3. Commit e push su main delle fasi completate sono ora autorizzati dopo verifica di diff, sicurezza e test. La fase 1 risulta già pubblicata con `a75efba28d4a5d9adb8ba3b04d8f45b236771cff`, verificato sul remoto; nessun commit duplicato.
+
+- I2-001: Room 2.8.5 con KSP 2.3.15 e coroutine Android 1.9.0; nessun aggiornamento dello stack preesistente, framework DI, database prepopolato o servizio remoto.
+- I2-002: primo schema versione 1, file stabile privato `doubtini.db`; snapshot Room tracciato senza record. Nessun fallback distruttivo: nuove versioni richiederanno migrazioni esplicite e verificate.
+- I2-003: dominio privo di annotazioni Room, entity/DAO interni al livello dati e un repository per le tre anagrafiche correlate. Stato osservabile Flow, I/O asincrono, inserimenti ABORT e transazioni per record correlati. Nessuna schermata aggiunta alla fase 1.
+- I2-004: vincoli non esprimibili con le annotazioni Room affidati a trigger aggiuntivi versionati e testati; protezione da REPLACE, modifica identità e cancellazione prodotti anche senza esperienze. La sola FK non proteggerebbe prodotti inutilizzati.
+- I2-005: media/conteggio e ultimo voto calcolati in SQL nei contesti approvati, senza arrotondamento o denormalizzazione; locale senza voto medio globale. Timestamp di consumo indipendente da creazione/modifica, con pareggi come C-002.
+- I2-006: backup cloud e trasferimento Android disattivati esplicitamente prima di introdurre persistenza; application ID e firma debug locale conservati. Test con fixture soltanto su emulatore, evitando installazioni/disinstallazioni automatiche sul Galaxy A54.
+- I2-007: `photo_path` resta nel modello iniziale ma il repository non accetta foto finché manca lo storage della fase 3. La cancellazione di un locale con riferimenti foto inattesi fallisce e preserva i dati; nessuna cancellazione parziale o falso successo.

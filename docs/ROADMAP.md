@@ -2,13 +2,13 @@
 
 Revisione 1.1 – 2026-12-04
 
-**Fasi 0 e 1 completate.** La fase 0 è stata verificata il 2026-12-04 con le integrazioni comunicate dal proprietario; la fase 1 è stata implementata e verificata dall'agente il 2026-12-07 su richiesta esplicita. Inventario, comandi, esiti e limiti sono nel [README](../README.md). Le fasi 2–7 non sono state avviate. Ogni fase termina con verifiche, riepilogo e aggiornamento della documentazione; non avviare automaticamente la successiva se non richiesta.
+**Fasi 0, 1 e 2 completate.** Fase 0 verificata il 2026-12-04, fase 1 il 2026-12-07 e fase 2 il 2026-12-08, con attribuzione delle prove e limiti nel [README](../README.md). Le fasi 3–7 non sono state avviate. Il Samsung Galaxy A54 è il riferimento principale per verifiche manuali; priorità a una Alpha funzionale, stabile e capace di conservare i dati, senza rifiniture estetiche non necessarie. Ogni fase termina con verifiche, documentazione e, dal 2026-12-08, commit/push autorizzati delle sole fasi completate e controllate. Non avviare automaticamente la successiva.
 
 | Fase | Obiettivo | Requisiti principali |
 |---|---|---|
 | 0 – Completata | Verifica progetto, Gradle, Git, SDK, baseline build | AGENTS, TECHNICAL |
 | 1 – Completata | Struttura Compose, tema Wine & Gold, navigazione e stati iniziali | UX-001/002/006, BRAND |
-| 2 | Room, modelli Product/Venue/Experience, DAO, repository, validazione e aggregazioni | FUN-005/006/011/013, DATABASE |
+| 2 – Completata | Room, modelli Product/Venue/Experience, DAO, repository, validazione e aggregazioni | FUN-005/006/011/013, DATABASE |
 | 3 | Registrazione, autocompletamento, modifica esperienza e foto | FUN-001/007/010/012/014/020, UX-012/013 |
 | 4 | Consultazione Bevande, Locali, Diario, ricerca e azioni di gestione | FUN-002/003/004/016/017/021, UX-004/007–012 |
 | 5 | Localizzazione in primo piano, Home contestuale e interruttore | FUN-008/009/022, UX-003/005 |
@@ -31,11 +31,19 @@ Stato di chiusura (2026-12-07): shell Compose/Material 3 con Navigation Compose,
 
 Build debug e compilazione test Android riuscite; quattro test unitari e dieci test UI su API 37 superati senza saltati; lint finale offline con zero errori e sei avvisi; ispezione visiva di Home chiara/scura e Impostazioni scure eseguita dall'agente. Verificati ritorno alla sezione d'origine con barra superiore/Indietro/pulsante, selezioni ripetute, ricreazione, temi e Impostazioni compatte con font al 200%. Dopo incompatibilità effettiva con API 37, aggiornate soltanto le dipendenze di test a Espresso 3.7.0 e AndroidX JUnit 1.3.0. Incidenti ambientali, comandi ed esiti intermedi nel README.
 
-Limiti: nessuna prova su dispositivo fisico, API 24 o TalkBack reale; preferenza tema salvabile nello stato UI, con persistenza DataStore rinviata alla fase 6. Nessun Room, dato personale, geolocalizzazione, fotografia, gestione esperienze o backup. La fase 2 resta non avviata e richiede una nuova istruzione del proprietario. Nessun commit o push.
+Alla chiusura dell'incarico iniziale non erano state eseguite prove dell'agente su dispositivo fisico, API 24 o TalkBack reale, né commit/push. Il proprietario ha successivamente confermato installazione/avvio della fase 1 su emulatore e Galaxy A54. Il commit `a75efba28d4a5d9adb8ba3b04d8f45b236771cff` è già pubblicato su main, verificato prima di iniziare la fase 2; nessun commit duplicato. Il tema resta nello stato salvabile UI, con DataStore rinviato alla fase 6.
 
-### 2 – Persistenza
+### 2 – Persistenza (completata)
 
 Tre entità con UUID e relazioni. Persistenza dopo riavvio; categorie e voto validati; locale facoltativo; aggregazioni testate per prodotto, coppia prodotto-locale e senza locale. Nessuna cancellazione prodotto ordinaria, cascade locale corretto. Nessuna perdita dati su migrazioni.
+
+Stato di chiusura (2026-12-08): Room 2.8.5/KSP 2.3.15, dominio Product/Venue/Experience, DAO e repository osservabile. Schema 1 esportato senza record, nome privato stabile `doubtini.db`; UUID, timestamp, FK/indici, validazione e trigger supplementari, inserimenti ABORT e transazioni. Medie, ultime esperienze/voti e conteggi nei contesti approvati, incluso null; locali senza media globale. Cascade delle esperienze del locale, prodotti sempre conservati e protetti anche senza esperienze.
+
+Backup automatico e trasferimento Android disattivati prima della persistenza; application ID e configurazione debug invariati, firma APK locale coincidente con la baseline. Nessun fallback distruttivo o migrazione da schemi precedenti inesistenti. Verificate riapertura del file con dati, snapshot 1 e rifiuto di una versione non supportata conservando i record; le future migrazioni reali dovranno avere test specifici.
+
+Build debug/release, 19 test unitari, 34 test strumentali su API 37 (inclusi tutti i 10 della fase 1) riusciti senza saltati; lint zero errori e sei avvisi già presenti. Controllo diff/pubblicazione e dettagli riproducibili nel README. Incidenti della prima suite e relative correzioni documentati; nessuna asserzione rimossa.
+
+Il Galaxy A54 non era collegato: non eseguite nuove prove della fase 2 sul telefono, API 24 o trasferimento Samsung. La UI resta quella della fase 1 e non registra ancora esperienze. La fase 3 è pronta a partire dal livello dati verificato, ma resta non avviata e richiede un'istruzione del proprietario. Foto/registrazione/backup/geolocalizzazione operativi non sono stati anticipati.
 
 ### 3 – Registrazione
 
