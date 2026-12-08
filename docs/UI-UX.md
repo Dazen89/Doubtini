@@ -102,3 +102,11 @@ Ripristino: avvertire della sostituzione integrale dei dati, con conferma e poss
 ## Stati trasversali
 
 Prevedere caricamento quando necessario, contenuto vuoto, errore recuperabile e conferme per operazioni distruttive. Gli elementi cliccabili devono svolgere la funzione prevista, non essere solamente decorativi. Non introdurre grafici, animazioni elaborate o schermate ulteriori senza necessità.
+
+## Incremento fase 1 – 2026-12-07
+
+Implementata la struttura iniziale di UX-001/002/006: Home con spiegazione del valore e collegamenti a Bevande e Locali, quattro tab con etichette sempre visibili, stati vuoti distinti e azione «Nuova esperienza» nelle quattro sezioni. Impostazioni è raggiungibile dall'icona nella barra superiore della Home e offre i tre temi, versione e informazioni sulla modalità locale prevista.
+
+Nuova esperienza è uno stub esplicito, con messaggio di registrazione non ancora disponibile e ritorno alla sezione di origine tramite barra superiore, Indietro di sistema o pulsante. Non presenta campi compilabili, salvataggi simulati o dati dimostrativi. La barra inferiore e il pulsante Nuova esperienza non compaiono nelle due schermate separate.
+
+Ricerca, filtri, dettagli, registrazione, riconoscimento e backup descritti sopra restano alle rispettive fasi successive. Gli stati iniziali non simulano caricamenti, errori di sorgenti inesistenti o risultati di ricerca. Il tema resta selezionato durante navigazione/ricreazione; la persistenza tra sessioni resta alla fase 6. I contenuti scorrono per consentire l'uso su schermi compatti e con caratteri ingranditi.

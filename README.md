@@ -30,7 +30,7 @@ Il codice sorgente e la documentazione sono destinati a un repository pubblico. 
 
 ## Stato
 
-**Fase 0 completata.** Ispezione eseguita il 2026-12-04 sulla baseline `83aa7c8`, integrata con l'esito positivo dei test strumentali Gradle e della verifica manuale di avvio comunicati dal proprietario. Il progetto contiene il template Android Studio con il saluto «Hello Android!», il tema predefinito e due test di esempio. Le funzionalità descritte nei documenti non sono ancora implementate. Le fasi 1–7 non sono state avviate.
+**Fasi 0 e 1 completate; fase 1 verificata il 2026-12-07.** La shell Compose include Wine & Gold, temi chiaro/scuro/sistema, Home, Bevande, Locali e Diario, Impostazioni separate e accesso a Nuova esperienza dalle quattro sezioni. Le schermate mostrano stati iniziali privi di dati; Nuova esperienza è uno stub esplicito, senza registrazione o salvataggio. Build debug, quattro test unitari, dieci test UI e lint riusciti. Nessun database, foto, posizione o backup implementato. Le fasi 2–7 non sono state avviate. Gli esiti della fase 0 restano conservati sotto come storico.
 
 Prima di intervenire, leggere `AGENTS.md` e tutta la documentazione collegata. Le osservazioni seguenti descrivono lo stato effettivo; non modificano le decisioni approvate.
 
@@ -38,9 +38,9 @@ Prima di intervenire, leggere `AGENTS.md` e tutta la documentazione collegata. L
 
 Un solo modulo applicativo `:app`, configurazione Gradle Kotlin DSL e catalogo versioni in `gradle/libs.versions.toml`. Namespace, application ID e package dei sorgenti sono `it.dos.doubtini`; versione applicativa `1.0`, codice `1`.
 
-- `app/src/main/`: manifest, `MainActivity`, tema Compose e risorse launcher del template.
-- `app/src/test/`: un test JUnit locale sull'addizione.
-- `app/src/androidTest/`: un test del package tramite `AndroidJUnitRunner`.
+- `app/src/main/`: manifest, `MainActivity`, shell in `ui/DoubtiniApp.kt`, navigazione, componenti, sei schermate e tema Compose; risorse launcher Android invariate.
+- `app/src/test/`: quattro test JUnit su modalità tema, palette approvata e contrasto.
+- `app/src/androidTest/`: dieci test Compose su navigazione, stato salvabile, temi, schermo compatto e testo ingrandito tramite `AndroidJUnitRunner`.
 - `gradle/wrapper/`, `gradlew`, `gradlew.bat`: Wrapper tracciato nel repository.
 - `docs/`: requisiti e architettura di riferimento; nessun database, repository o modello applicativo già implementato.
 
@@ -60,7 +60,8 @@ Un solo modulo applicativo `:app`, configurazione Gradle Kotlin DSL e catalogo v
 | Activity Compose | Dichiarata 1.8.0, risolta 1.8.2 nel runtime debug |
 | Core KTX | Dichiarata 1.10.1, risolta 1.16.0 nel runtime debug |
 | Lifecycle Runtime KTX | Dichiarata 2.6.1, risolta 2.9.4 nel runtime debug |
-| Test dichiarati | JUnit 4.13.2, AndroidX JUnit 1.1.5, Espresso 3.5.1; test Compose governati dalla BOM |
+| Navigation Compose (fase 1) | 2.9.8 |
+| Test dichiarati (fase 1) | JUnit 4.13.2, AndroidX JUnit 1.3.0, Espresso 3.7.0; test Compose governati dalla BOM |
 | Resolver toolchain | Foojay convention plugin 1.0.0 |
 | Android Studio rilevato | Build `AI-262.10968.63.2622.17032966` |
 
@@ -70,7 +71,7 @@ La coppia AGP 9.5 / Gradle 9.6.0 e API 37 rispetta la [matrice Android ufficiale
 
 ## Compatibilità con l'architettura documentata
 
-Kotlin, Compose e Material 3 sono già presenti; il modulo unico è compatibile con `TECHNICAL.md`. Navigation Compose, ViewModel con stato osservabile, repository, Room, DataStore e KSP non sono ancora configurati: sono lavoro delle fasi successive, non errori della baseline. La versione KSP andrà verificata quando sarà introdotto Room; non serve aggiungerla ora. Non sono presenti client remoti, account, sincronizzazione o servizi di posizione.
+Kotlin, Compose e Material 3 erano già presenti; la fase 1 aggiunge Navigation Compose 2.9.8 nel modulo unico, mantenendo la toolchain e le librerie applicative esistenti. Solo le dipendenze di test AndroidX sono aggiornate per l'errore effettivo su API 37 descritto sotto. Lo stato UI del tema usa Compose `rememberSaveable`. ViewModel/repository saranno introdotti con le sorgenti e la logica effettive; Room, DataStore e KSP restano alle fasi successive. La versione KSP andrà verificata quando sarà introdotto Room. Non sono presenti client remoti, account, sincronizzazione o servizi di posizione.
 
 ## Build e test riproducibili
 
@@ -111,7 +112,7 @@ L'esito finale del task connected è stato comunicato dal proprietario dopo la r
 | Avvio diretto di `MainActivity` tramite ADB (storico) | Primo tentativo in timeout; secondo `Status: ok`, avvio a freddo in circa 3,6 secondi; verifica manuale successiva riportata sotto |
 | Metadati APK tramite `aapt2 dump badging` | Package/versione e compile/target SDK coerenti; min SDK debug 24; nessun permesso Internet o posizione negli APK |
 
-I test esistenti verificano solo un'addizione e il package dell'app: non costituiscono copertura dei requisiti funzionali ancora da implementare. Lint segnala dipendenze dichiarate datate, una label ridondante e sette colori inutilizzati del template. L'avviso `ObsoleteLintCustomCheck` esclude `UnsafeLifecycleWhenUsage` e `RepeatOnLifecycleWrongUsage` dall'analisi: il successo di lint non implica che questi controlli siano stati eseguiti. La mancata rimozione dei simboli di `libandroidx.graphics.path.so` è un avviso di packaging, non un errore di compilazione.
+Nella baseline, i test di esempio verificavano solo un'addizione e il package dell'app: non costituivano copertura dei requisiti funzionali. Lint segnalava dipendenze dichiarate datate, una label ridondante e sette colori inutilizzati del template, rimossi in fase 1. L'avviso `ObsoleteLintCustomCheck` esclude `UnsafeLifecycleWhenUsage` e `RepeatOnLifecycleWrongUsage` dall'analisi: il successo di lint non implica che questi controlli siano stati eseguiti. La mancata rimozione dei simboli di `libandroidx.graphics.path.so` è un avviso di packaging, non un errore di compilazione.
 
 ### Verifica manuale di chiusura
 
@@ -162,14 +163,73 @@ Le uniche immagini tracciate sono le icone launcher del template: nessuna fotogr
 
 ## Incongruenze rilevate
 
-- Il tema del template usa colori viola e `dynamicColor = true`, diversamente da Wine & Gold e dalla palette identitaria di `BRAND.md`. Il testo «Hello Android!» è in inglese e nel codice. L'allineamento di tema, navigazione e testi appartiene alla fase 1, non eseguita.
+- L'incongruenza grafica rilevata in fase 0 (viola, colori dinamici e saluto inglese) è risolta dalla fase 1: palette Wine & Gold esplicita, risorse italiane e navigazione applicativa.
 - Il manifest ha `allowBackup="true"` e le regole backup/data extraction sono quelle del template, senza esclusioni effettive. Questo consente il backup automatico dei futuri dati dell'app secondo le [regole Android](https://developer.android.com/identity/data/autobackup), in contrasto con la strategia locale/manuale documentata. Va allineato prima di introdurre dati personali; non sono state cambiate regole di privacy nella fase 0.
 - Il commento in `backup_rules.xml` afferma erroneamente che il file è ignorato prima di API 31: per questa app le regole legacy servono sui dispositivi fino ad Android 11, mentre da Android 12 si usano le data extraction rules. Nessun contenuto personale è attualmente gestito dall'app.
 - Il logo definitivo manca, come già previsto da `BRAND.md`; l'icona Android provvisoria non impedisce di iniziare la shell UI.
 - I riferimenti al progetto «non ancora ispezionato» nel registro decisionale descrivono la redazione iniziale dei documenti; gli esiti aggiornati della fase 0 sono riportati qui. Nessuna decisione approvata è stata modificata.
 
-## Prontezza per la fase 1
+## Passaggio dalla baseline alla fase 1
 
-**Fase 0 completata; il progetto è pronto per la fase 1.** Alle build, ai test locali e ai controlli iniziali si aggiungono il test strumentale Gradle con esito `BUILD SUCCESSFUL` e la verifica manuale di avvio sull'emulatore comunicati dal proprietario. Il problema HTTPS di Avast è documentato come incidente dell'ambiente di sviluppo risolto per la verifica, senza modifiche SSL nel repository. La fase 1 non è stata avviata e richiede una nuova istruzione del proprietario.
+La fase 0 è completata con i risultati storici sopra. Il proprietario ha successivamente autorizzato la sola fase 1, implementata il 2026-12-07. Il tema, la navigazione e i test di esempio del template sono stati sostituiti dall'incremento descritto sotto.
 
-Le differenze grafiche del template saranno affrontate nella fase 1 solo quando richiesta; il backup automatico va allineato alla strategia documentata prima di introdurre dati personali. Firma di distribuzione, logo finale e licenza restano decisioni/lavori separati e non sono stati scelti in fase 0.
+Il backup automatico del template va ancora allineato alla strategia documentata prima di introdurre dati personali. Firma di distribuzione, logo finale e licenza restano decisioni/lavori separati. Nessun commit, push o avvio della fase 2 autorizzato.
+
+## Fase 1 – Interfaccia e navigazione
+
+Requisiti interessati: UX-001/002/006, stato di primo avvio UX-003, struttura iniziale di UX-007/009/011/013/014, BRAND-001/003 e parte tema di FUN-022.
+
+- Material 3 con palette Wine & Gold nei due temi, colori dinamici disattivati e selezione del tema automatico/chiaro/scuro nelle Impostazioni.
+- Barra inferiore con quattro sezioni, indicatore di selezione e azione «Nuova esperienza» in ciascuna; Impostazioni accessibili separatamente dalla Home.
+- Sei schermate, stati vuoti distinti, spiegazione iniziale e collegamenti da Home a Bevande/Locali. Nuova esperienza segnala l'indisponibilità della registrazione e torna alla sezione d'origine. Nessun comando di salvataggio simulato.
+- Cronologia coerente, nessuna duplicazione alla riselezione di un tab, conservazione di navigazione e tema durante ricreazione. La scelta del tema non è ancora una preferenza persistente: DataStore resta alla fase 6.
+- Testi italiani localizzabili; tema nativo di avvio chiaro/scuro coerente con il sistema; barre di sistema aggiornate anche con il tema manuale. Testo scorrevole e larghezza limitata su schermi ampi.
+
+File principali: `MainActivity.kt`, `ui/DoubtiniApp.kt`, `ui/navigation/Destination.kt`, `ui/components/ScreenContent.kt`, i package delle sei schermate, `ui/theme/`, risorse `values/`, `values-night/` e sette icone UI vettoriali. Catalogo e modulo Gradle aggiungono Navigation Compose e la risorsa versione generata. Test di esempio sostituiti con `PaletteTest`, `ThemeModeTest`, `NavigationTest` e `ThemeTest`. Documenti aggiornati: README, ROADMAP, TECHNICAL, UI-UX, BRAND e DECISIONS.
+
+Nessun dato dimostrativo permanente, fotografia o nuovo logo; icone launcher esistenti invariate. Nessun modello persistente, Room, repository dati, geolocalizzazione, permesso sensibile, gestione esperienze o backup.
+
+### Verifiche automatiche della fase 1
+
+Verifiche eseguite dall'agente tramite il Wrapper, sul codice finale:
+
+| Verifica | Esito effettivo |
+|---|---|
+| `:app:tasks --all --offline` | Riuscito; task di build, test e lint confermati |
+| `:app:assembleDebug` | Riuscito |
+| `:app:testDebugUnitTest` | Riuscito: 4 test, 0 fallimenti/errori/saltati |
+| `:app:lintDebug`, finale offline | Riuscito: 0 errori, 6 avvisi |
+| `:app:assembleDebugAndroidTest` | Riuscito |
+| `:app:connectedDebugAndroidTest`, finale offline | `BUILD SUCCESSFUL`: 10 test, 0 fallimenti/errori/saltati sull'AVD API 37 / Android 17 |
+| Manifest risultante e risorse launcher | Nessun permesso Internet, posizione o foto; nessuna modifica alle risorse dell'icona Android |
+| `git diff --check` | Riuscito |
+
+Comandi finali effettivamente eseguiti dalla radice (dopo il download iniziale delle dipendenze):
+
+```powershell
+$env:JAVA_HOME = 'C:/Program Files/Android/Android Studio/jbr'
+.\gradlew.bat --offline --no-configuration-cache --no-daemon --max-workers=2 '-Dorg.gradle.jvmargs=-Xmx1024m -Dfile.encoding=UTF-8' '-Pkotlin.compiler.execution.strategy=in-process' :app:assembleDebug :app:testDebugUnitTest :app:lintDebug :app:assembleDebugAndroidTest --continue --console=plain
+.\gradlew.bat --offline --no-configuration-cache --no-daemon --max-workers=2 '-Dorg.gradle.jvmargs=-Xmx1024m -Dfile.encoding=UTF-8' '-Pkotlin.compiler.execution.strategy=in-process' :app:connectedDebugAndroidTest --console=plain
+```
+
+Il primo comando finale ha completato la build in 53 secondi; il connected finale in 1 minuto e 24 secondi. Nessun test disabilitato o saltato. I test unitari verificano selezione automatica/forzata, esadecimali approvati e contrasto almeno 4,5:1 nelle coppie di testo utilizzate. I test Compose verificano quattro stati vuoti, accesso/ritorno da Nuova esperienza con tre modalità di ritorno per ciascuna sezione, Impostazioni separate, selezione tema, ricreazione, riselezione tab, collegamenti Home, risposta al tema di sistema e Impostazioni su 320 × 480 dp con font al 200%.
+
+Gli avvisi lint finali riguardano dipendenze esistenti, la label Activity ridondante e `ObsoleteLintCustomCheck`; i due controlli Lifecycle già segnalati in fase 0 restano esclusi dall'analisi. La variante online aveva riportato sette avvisi, anche per versioni più recenti disponibili: l'esito finale offline non è una verifica delle ultime release. Nessun aggiornamento generale della toolchain è stato effettuato.
+
+### Ispezione visiva e limiti della fase 1
+
+L'agente ha avviato l'APK debug sull'emulatore e ispezionato screenshot locali della Home chiara, delle Impostazioni e della Home scure, verificando testi, palette, selezione e barre di sistema. Questa ispezione tramite ADB è distinta dai test automatici e non è una prova manuale effettuata dal proprietario. Screenshot e report sono rimasti negli output locali ignorati da Git.
+
+Non eseguite prove su dispositivo fisico, API 24 o con TalkBack reale; la verifica al 200% è automatica sulla schermata Impostazioni, non un collaudo visivo completo di tutte le schermate a ogni dimensione. Build release non rieseguita nella fase 1. La persistenza delle preferenze tra sessioni resta alla fase 6. Nessun commit, push o lavoro della fase 2.
+
+### Ambiente di verifica della fase 1
+
+Il primo download di Navigation Compose è stato bloccato dall'errore HTTPS `PKIX path building failed` già osservato nella fase 0. Il JBR installato non espone `Windows-ROOT`; è stata usata per la sola esecuzione Gradle una copia dei certificati Java con la CA antivirus già attendibile per Windows. Copia e certificato esportato sono stati creati solo in `app/build/phase1-trust/`, verificato come ignorato da Git, e rimossi a fine verifica. Nessuna modifica al JDK, all'archivio certificati di Windows, ai file SSL/Gradle del progetto o alla validazione HTTPS. I successivi controlli offline usano gli artefatti scaricati in cache.
+
+Un primo tentativo connected non ha avviato i test: timeout ADB nella lettura delle proprietà del dispositivo, `Unknown API Level` e nessun dispositivo compatibile per il runner. Un'esecuzione successiva di build/unit test/lint/compilazione test ha completato i task ma è terminata con timeout nella scrittura del report della configuration cache. Questi tentativi non sono conteggiati come verifiche superate.
+
+Con l'emulatore nuovamente responsivo, i dieci test UI sono inizialmente falliti prima delle asserzioni: la vecchia Espresso 3.5.1 usava `InputManager.getInstance` tramite riflessione, assente su API 37. Le sole dipendenze di test sono state aggiornate a Espresso 3.7.0 e AndroidX JUnit 1.3.0; la [release ufficiale](https://developer.android.com/jetpack/androidx/releases/test#espresso-3.7.0) documenta espressamente la sostituzione di questa chiamata. Il min SDK richiesto dai test è 21, compatibile con il min 24 dell'app.
+
+Per ridurre la pressione sulle risorse locali sono stati fermati i daemon di build della sessione rimasti inattivi e riavviato l'AVD esistente senza finestra/snapshot, con rendering software, Vulkan disattivato e due core, solo tramite opzioni di avvio. Sono stati richiesti 1536 MB, ma il log dell'emulatore documenta l'aumento automatico a 4096 MB per questa immagine: la riduzione effettiva di RAM dell'AVD non è stata ottenuta. Le verifiche successive usano due worker Gradle, JVM di build da 1 GB, compilatore Kotlin nel processo e configuration cache disattivata per la singola esecuzione. Nessuna impostazione persistente dell'AVD o del progetto è stata cambiata.
+
+Un'esecuzione intermedia con le nuove dipendenze di test ha prodotto cinque successi e cinque fallimenti: il FAB esteso non esponeva l'etichetta nell'albero accessibile e un dialogo ANR della System UI dell'emulatore sottraeva il focus all'app. Aggiunta al FAB la descrizione italiana «Nuova esperienza», verificata dai test; i ritorni Espresso attendono l'idle Compose senza pause temporizzate. Il dialogo di sistema è stato chiuso e la UI verificata prima del nuovo tentativo. Nessuna asserzione è stata eliminata o disabilitata.

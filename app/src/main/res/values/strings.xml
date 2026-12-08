@@ -1,3 +1,38 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="it">
     <string name="app_name">Doubtini</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_products">Bevande</string>
+    <string name="nav_venues">Locali</string>
+    <string name="nav_diary">Diario</string>
+    <string name="settings_title">Impostazioni</string>
+    <string name="navigate_back">Indietro</string>
+    <string name="new_experience">Nuova esperienza</string>
+    <string name="home_headline">Ricorda il gusto.\nRitrova la scelta.</string>
+    <string name="home_description">Le tue esperienze ti aiutano a scegliere cosa bere e dove tornare.</string>
+    <string name="home_empty_title">Il primo ricordo parte da te</string>
+    <string name="home_empty_description">Non hai ancora registrato esperienze. Inizia da una bevanda: cosa ti è piaciuto e cosa preferiresti evitare?</string>
+    <string name="home_explore">Ritrova le tue scelte</string>
+    <string name="explore_products">Esplora le bevande</string>
+    <string name="explore_venues">Esplora i locali</string>
+    <string name="products_description">Le bevande che hai provato, per ricordare e confrontare.</string>
+    <string name="products_empty_title">Nessuna bevanda registrata</string>
+    <string name="products_empty_description">Le bevande delle tue esperienze saranno raccolte qui, con le tue valutazioni e il loro storico.</string>
+    <string name="venues_description">I tuoi posti, le tue esperienze.</string>
+    <string name="venues_empty_title">Nessun locale registrato</string>
+    <string name="venues_empty_description">Qui ritroverai i locali delle tue esperienze. Puoi ricordare una bevanda anche senza indicare un locale.</string>
+    <string name="diary_description">I ricordi di gusto, un’esperienza alla volta.</string>
+    <string name="diary_empty_title">Il tuo diario è ancora vuoto</string>
+    <string name="diary_empty_description">Qui ritroverai le tue esperienze in ordine di consumo. Ogni nuova esperienza avrà il proprio posto.</string>
+    <string name="experience_empty_title">Un nuovo ricordo di gusto</string>
+    <string name="experience_empty_description">Una bevanda, la tua valutazione e un momento da ricordare. Il locale sarà facoltativo.</string>
+    <string name="experience_unavailable">La registrazione delle esperienze non è ancora disponibile.</string>
+    <string name="return_to_section">Torna alla sezione</string>
+    <string name="theme_title">Aspetto</string>
+    <string name="theme_description">Scegli il tema che preferisci.</string>
+    <string name="theme_system">Automatico (sistema)</string>
+    <string name="theme_light">Chiaro</string>
+    <string name="theme_dark">Scuro</string>
+    <string name="about_title">Informazioni</string>
+    <string name="app_version_label">Versione %1$s</string>
+    <string name="local_storage_description">Doubtini è pensato per custodire i tuoi ricordi sul dispositivo, senza account o server.</string>
 </resources>

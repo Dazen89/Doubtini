@@ -69,3 +69,14 @@ Non tutte sono state discusse individualmente; sono dichiarate qui affinché il 
 | O-011 | Licenza del codice e degli asset, eventuali regole di contribuzione e pubblicazione APK | Decisione separata del proprietario; non scegliere una licenza né pubblicare release automaticamente. |
 
 L'obiettivo di inserimento in circa 20 secondi è una proposta di usabilità, non una SLA. Nessuna funzionalità futura è obbligatoria ora. Quando una decisione viene presa, aggiornare i requisiti interessati e questo registro.
+
+## Scelte di implementazione della fase 1 – 2026-12-07
+
+Richiesta esplicita del proprietario: implementare esclusivamente la fase 1, con temi, navigazione, schermate iniziali e test; mantenere l'icona Android e non introdurre persistenza dei dati personali, foto, posizione o backup. Nessun commit/push né avvio della fase 2.
+
+- I-001: Navigation Compose 2.9.8, senza aggiornare la toolchain esistente o aggiungere plugin di serializzazione; sei route statiche senza argomenti. La selezione ripetuta dei tab non aggiunge schermate duplicate; Indietro da una sezione secondaria principale torna alla Home.
+- I-002: tema iniziale automatico; scelta conservata nello stato salvabile Compose durante navigazione e ricreazione. La persistenza delle preferenze con DataStore resta alla fase 6, coerentemente con la roadmap; non viene anticipata ora.
+- I-003: schermata Nuova esperienza limitata a titolo, spiegazione, avviso di indisponibilità e ritorno. Nessun form o comando che simuli un salvataggio. Ricerca e filtri reali restano alla fase 4.
+- I-004: stati vuoti statici e nessuna sorgente dati; ViewModel e repository saranno introdotti quando avranno una responsabilità concreta. Nessun dato dimostrativo permanente.
+- I-005: ruoli Wine & Gold espliciti, colori dinamici disattivati, contenuti scorrevoli e risorse testuali italiane. Icone UI vettoriali del progetto; nessuna modifica alle risorse launcher. Valori cromatici e contrasto verificabili automaticamente.
+- I-006: dopo l'errore effettivo `InputManager.getInstance` su API 37, aggiornare solo Espresso a 3.7.0 e AndroidX JUnit a 1.3.0 per eseguire i test UI. Toolchain e dipendenze applicative preesistenti restano invariate; motivazione e fonte in TECHNICAL.md.

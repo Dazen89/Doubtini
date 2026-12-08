@@ -29,3 +29,9 @@ Direzione proposta: fondo wine/bordeaux, segno avorio o champagne e accento oro 
 Riferimento: Material 3 personalizzato, Roboto (o font di sistema coerente), titoli puliti, icone prevalentemente lineari, schede arrotondate, stelle dorate e fotografie valorizzate senza invadere il flusso. Animazioni brevi e discrete, pulsanti e campi comodi da usare con una mano. Nessuna fotografia stock nell'archivio personale in assenza della foto dell'utente.
 
 Le esatte dimensioni, spaziature, tipografia del marchio e geometria del simbolo sono dettagli da rifinire durante i prototipi. Non è stato generato un asset grafico in questa revisione.
+
+## Applicazione nella fase 1 – 2026-12-07
+
+La shell Compose applica gli esadecimali approvati a sfondo, superficie, primario, testo sul primario e accento gold nei due temi. Gli ulteriori ruoli Material 3 usano tonalità coordinate, con testo e selezione distinguibili anche senza colore. Il gold è assegnato al ruolo terziario per le future valutazioni; gli stati vuoti non mostrano stelle o voti fittizi. Il colore dinamico del dispositivo è disattivato.
+
+Tipografia Material 3 con font di sistema, icone lineari, schede arrotondate, pulsante principale wine e navigazione con indicatore e testo. Nessuna fotografia o nuovo logo: l'icona launcher Android esistente rimane provvisoria. I test verificano i valori della palette e un contrasto minimo 4,5:1 per le coppie di testo utilizzate, incluse azioni e selezioni, in entrambi i temi; gli esiti e i limiti delle prove UI sono nel README.

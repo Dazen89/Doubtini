@@ -2,12 +2,12 @@
 
 Revisione 1.1 – 2026-12-04
 
-**Fase 0 completata.** La verifica è stata eseguita sul repository il 2026-12-04 e integrata con il test strumentale Gradle riuscito e la verifica manuale di avvio comunicati dal proprietario; inventario, comandi, esiti e limiti sono nel [README](../README.md). Le fasi 1–7 non sono state avviate. Sequenza proposta per Codex, modificabile su richiesta. Ogni fase termina con verifiche, riepilogo e aggiornamento della documentazione; non avviare automaticamente la successiva se non richiesta.
+**Fasi 0 e 1 completate.** La fase 0 è stata verificata il 2026-12-04 con le integrazioni comunicate dal proprietario; la fase 1 è stata implementata e verificata dall'agente il 2026-12-07 su richiesta esplicita. Inventario, comandi, esiti e limiti sono nel [README](../README.md). Le fasi 2–7 non sono state avviate. Ogni fase termina con verifiche, riepilogo e aggiornamento della documentazione; non avviare automaticamente la successiva se non richiesta.
 
 | Fase | Obiettivo | Requisiti principali |
 |---|---|---|
 | 0 – Completata | Verifica progetto, Gradle, Git, SDK, baseline build | AGENTS, TECHNICAL |
-| 1 | Struttura Compose, tema Wine & Gold, navigazione e stati iniziali | UX-001/002/006, BRAND |
+| 1 – Completata | Struttura Compose, tema Wine & Gold, navigazione e stati iniziali | UX-001/002/006, BRAND |
 | 2 | Room, modelli Product/Venue/Experience, DAO, repository, validazione e aggregazioni | FUN-005/006/011/013, DATABASE |
 | 3 | Registrazione, autocompletamento, modifica esperienza e foto | FUN-001/007/010/012/014/020, UX-012/013 |
 | 4 | Consultazione Bevande, Locali, Diario, ricerca e azioni di gestione | FUN-002/003/004/016/017/021, UX-004/007–012 |
@@ -21,11 +21,17 @@ Revisione 1.1 – 2026-12-04
 
 Verificare package, build scripts, versioni, stato Git, target/min SDK e configurazione emulator/dispositivo. Eseguire build/test disponibili e riportare comandi reali. Non sostituire il progetto generato. Aggiungere istruzioni riproducibili al README. Verificare la visibilità pubblica richiesta, il `.gitignore`, i file tracciati, la cronologia e l’assenza di segreti o dati personali prima del primo push pubblico; segnalare eventuali problemi e non pubblicare finché non risolti. La licenza rimane una decisione del proprietario. Non creare o modificare il repository remoto senza autorizzazione operativa.
 
-Stato di chiusura: build debug e release, test unitario, lint e compilazione test Android riusciti; package/SDK, Git, visibilità pubblica e controlli locali di sicurezza verificati, con integrazioni mirate al `.gitignore`. Il proprietario ha identificato nella scansione HTTPS di Avast la causa del certificato non accettato dalla JVM Gradle e, disabilitandola temporaneamente, ha eseguito `.\gradlew.bat --no-configuration-cache connectedDebugAndroidTest` con esito `BUILD SUCCESSFUL`. Ha inoltre verificato manualmente il corretto avvio dell'app sull'emulatore tramite Android Studio. Questi ultimi due esiti sono comunicati dal proprietario e non rieseguiti dall'agente nell'aggiornamento documentale. I precedenti errori ADB/ANR restano nello storico del README. Nessuna modifica SSL nel repository, funzionalità applicativa o decisione approvata è stata introdotta. Il progetto è pronto per la fase 1, che resta non avviata fino a nuova istruzione del proprietario.
+Stato di chiusura: build debug e release, test unitario, lint e compilazione test Android riusciti; package/SDK, Git, visibilità pubblica e controlli locali di sicurezza verificati, con integrazioni mirate al `.gitignore`. Il proprietario ha identificato nella scansione HTTPS di Avast la causa del certificato non accettato dalla JVM Gradle e, disabilitandola temporaneamente, ha eseguito `.\gradlew.bat --no-configuration-cache connectedDebugAndroidTest` con esito `BUILD SUCCESSFUL`. Ha inoltre verificato manualmente il corretto avvio dell'app sull'emulatore tramite Android Studio. Questi ultimi due esiti sono comunicati dal proprietario e non rieseguiti dall'agente nell'aggiornamento documentale. I precedenti errori ADB/ANR restano nello storico del README. Nessuna modifica SSL nel repository, funzionalità applicativa o decisione approvata è stata introdotta. Lo stato sopra documenta la chiusura della fase 0; la successiva fase 1 è rendicontata nella sezione seguente.
 
-### 1 – UI shell
+### 1 – UI shell (completata)
 
 Quattro destinazioni principali, impostazioni separata, nuova esperienza accessibile dalle quattro sezioni. Tema chiaro/scuro/sistema, palette approvata. Navigazione avanti/indietro coerente; gli stub non sono funzionalità finite. Icona provvisoria se manca quella finale.
+
+Stato di chiusura (2026-12-07): shell Compose/Material 3 con Navigation Compose, Home/Bevande/Locali/Diario, Impostazioni dalla Home e Nuova esperienza dalle quattro sezioni; stati vuoti italiani senza dati dimostrativi permanenti. Palette Wine & Gold esplicita, tre temi e descrizione accessibile del pulsante principale. Icona Android esistente invariata. Nuova esperienza è solo una schermata iniziale che dichiara l'indisponibilità della registrazione.
+
+Build debug e compilazione test Android riuscite; quattro test unitari e dieci test UI su API 37 superati senza saltati; lint finale offline con zero errori e sei avvisi; ispezione visiva di Home chiara/scura e Impostazioni scure eseguita dall'agente. Verificati ritorno alla sezione d'origine con barra superiore/Indietro/pulsante, selezioni ripetute, ricreazione, temi e Impostazioni compatte con font al 200%. Dopo incompatibilità effettiva con API 37, aggiornate soltanto le dipendenze di test a Espresso 3.7.0 e AndroidX JUnit 1.3.0. Incidenti ambientali, comandi ed esiti intermedi nel README.
+
+Limiti: nessuna prova su dispositivo fisico, API 24 o TalkBack reale; preferenza tema salvabile nello stato UI, con persistenza DataStore rinviata alla fase 6. Nessun Room, dato personale, geolocalizzazione, fotografia, gestione esperienze o backup. La fase 2 resta non avviata e richiede una nuova istruzione del proprietario. Nessun commit o push.
 
 ### 2 – Persistenza
 
