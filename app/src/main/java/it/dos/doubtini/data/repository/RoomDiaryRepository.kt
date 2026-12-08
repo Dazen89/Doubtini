@@ -4,18 +4,23 @@ import androidx.room.withTransaction
 import it.dos.doubtini.data.local.DoubtiniDatabase
 import it.dos.doubtini.data.local.entity.toDomain
 import it.dos.doubtini.data.local.entity.toEntity
-import it.dos.doubtini.domain.DataValidation
-import it.dos.doubtini.domain.DiaryRepository
-import it.dos.doubtini.domain.Experience
-import it.dos.doubtini.domain.Product
-import it.dos.doubtini.domain.Venue
+import it.dos.doubtini.domain.*
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
-internal class RoomDiaryRepository(private val database: DoubtiniDatabase) : DiaryRepository {
+internal class RoomDiaryRepository(
+    private val database: DoubtiniDatabase,
+    private val photos: PhotoFiles = NoPhotoFiles,
+) : DiaryRepository {
     private val products = database.productDao()
     private val venues = database.venueDao()
     private val experiences = database.experienceDao()
     private val statistics = database.statisticsDao()
+    // One writer/cleanup coordinator per application process: never collect a file being promoted.
+    private val writeLock = Mutex()
 
     override suspend fun addProduct(product: Product) {
         products.insert(DataValidation.product(product).toEntity())
@@ -25,20 +30,83 @@ internal class RoomDiaryRepository(private val database: DoubtiniDatabase) : Dia
         venues.insert(DataValidation.venue(venue).toEntity())
     }
 
-    override suspend fun addExperience(experience: Experience, newProduct: Product?, newVenue: Venue?) {
-        val validExperience = DataValidation.experience(experience)
-        val validProduct = newProduct?.let(DataValidation::product)
-        val validVenue = newVenue?.let(DataValidation::venue)
-        require(validProduct == null || validProduct.id == validExperience.productId) {
-            "New product does not match experience"
+    override suspend fun addExperience(
+        experience: Experience, newProduct: Product?, newVenue: Venue?, photoChange: PhotoChange,
+    ): WriteOutcome = persist(experience, null, newProduct, newVenue, photoChange)
+
+    override suspend fun updateExperience(
+        experience: Experience, expectedUpdatedAt: Long, newProduct: Product?,
+        newVenue: Venue?, photoChange: PhotoChange,
+    ): WriteOutcome = persist(experience, expectedUpdatedAt, newProduct, newVenue, photoChange)
+
+    private suspend fun persist(
+        value: Experience, expectedUpdatedAt: Long?, product: Product?,
+        venue: Venue?, change: PhotoChange,
+    ): WriteOutcome {
+        val valid = DataValidation.experience(value)
+        val newProduct = product?.let(DataValidation::product)
+        val newVenue = venue?.let(DataValidation::venue)
+        require(newProduct == null || newProduct.id == valid.productId) { "Product mismatch" }
+        require(newVenue == null || newVenue.id == valid.venueId) { "Venue mismatch" }
+        return writeLock.withLock {
+            // Complete the commit protocol even if its UI caller is cancelled during a write.
+            withContext(NonCancellable) {
+                val previous = experiences.getById(valid.id)?.toDomain()
+                if (expectedUpdatedAt != null &&
+                    (previous == null || previous.updatedAt != expectedUpdatedAt)) {
+                    throw ExperienceConflictException()
+                }
+                require(valid.photoPath == previous?.photoPath) { "Photo changes require staged storage" }
+                if (previous != null) require(valid.createdAt == previous.createdAt) { "Immutable creation" }
+                val nextUpdatedAt = if (expectedUpdatedAt == null) valid.updatedAt
+                    else maxOf(System.currentTimeMillis(), Math.addExact(previous!!.updatedAt, 1L))
+                val nextPhoto = when (change) {
+                    PhotoChange.Keep -> previous?.photoPath
+                    PhotoChange.Remove -> null
+                    is PhotoChange.Replace -> photos.promote(change.photo)
+                }
+                val next = valid.copy(
+                    photoPath = nextPhoto,
+                    updatedAt = nextUpdatedAt,
+                )
+                try {
+                    database.withTransaction {
+                        if (expectedUpdatedAt != null &&
+                            experiences.getById(next.id)?.updatedAt != expectedUpdatedAt) {
+                            throw ExperienceConflictException()
+                        }
+                        newProduct?.let { products.insert(it.toEntity()) }
+                        newVenue?.let { venues.insert(it.toEntity()) }
+                        if (expectedUpdatedAt == null) experiences.insert(next.toEntity())
+                        else check(experiences.update(next.toEntity()) == 1) { "Missing experience" }
+                    }
+                } catch (error: Exception) {
+                    // Query references again: if the outcome is uncertain, retain files rather than lose data.
+                    cleanupLocked()
+                    throw error
+                }
+                val draftCleared = if (change is PhotoChange.Replace) {
+                    runCatching { photos.discard(change.photo) }.isSuccess
+                } else true
+                WriteOutcome(cleanupPending = !cleanupLocked() || !draftCleared)
+            }
         }
-        require(validVenue == null || validVenue.id == validExperience.venueId) {
-            "New venue does not match experience"
-        }
-        database.withTransaction {
-            validProduct?.let { products.insert(it.toEntity()) }
-            validVenue?.let { venues.insert(it.toEntity()) }
-            experiences.insert(validExperience.toEntity())
+    }
+
+    override suspend fun deleteExperience(id: String, expectedUpdatedAt: Long?): WriteOutcome {
+        DataValidation.id(id)
+        return writeLock.withLock {
+            withContext(NonCancellable) {
+                database.withTransaction {
+                    val current = experiences.getById(id)
+                    if (expectedUpdatedAt != null && current?.updatedAt != expectedUpdatedAt) {
+                        throw ExperienceConflictException()
+                    }
+                    if (photos === NoPhotoFiles) check(current?.photoPath == null) { "Photo storage unavailable" }
+                    experiences.deleteById(id)
+                }
+                WriteOutcome(cleanupPending = !cleanupLocked())
+            }
         }
     }
 
@@ -55,6 +123,10 @@ internal class RoomDiaryRepository(private val database: DoubtiniDatabase) : Dia
     override suspend fun getExperience(id: String): Experience? {
         DataValidation.id(id)
         return experiences.getById(id)?.toDomain()
+    }
+
+    override fun observeExperience(id: String) = checkedId(id) {
+        experiences.observeById(id).map { it?.toDomain() }
     }
 
     override fun observeProducts() = products.observeAll().map { rows -> rows.map { it.toDomain() } }
@@ -78,12 +150,24 @@ internal class RoomDiaryRepository(private val database: DoubtiniDatabase) : Dia
 
     override suspend fun deleteVenue(id: String) {
         DataValidation.id(id)
-        database.withTransaction {
-            // Phase 2 never creates photos. Preserve unexpected references until storage is implemented.
-            check(experiences.countPhotosAtVenue(id) == 0L) { "Photo cleanup is not available" }
-            venues.deleteById(id)
+        writeLock.withLock {
+            withContext(NonCancellable) {
+                database.withTransaction {
+                    if (photos === NoPhotoFiles) {
+                        check(experiences.countPhotosAtVenue(id) == 0L) { "Photo cleanup unavailable" }
+                    }
+                    venues.deleteById(id)
+                }
+                cleanupLocked()
+            }
         }
     }
+
+    override suspend fun cleanupOrphanPhotos(): Boolean = writeLock.withLock { cleanupLocked() }
+
+    private suspend fun cleanupLocked(): Boolean = runCatching {
+        photos.cleanup(experiences.referencedPhotos().toSet())
+    }.getOrDefault(false)
 
     private inline fun <T> checkedId(id: String, block: () -> T): T {
         DataValidation.id(id)

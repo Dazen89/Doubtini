@@ -92,3 +92,15 @@ Il proprietario conferma installazione/avvio della fase 1 su emulatore e Samsung
 - I2-005: media/conteggio e ultimo voto calcolati in SQL nei contesti approvati, senza arrotondamento o denormalizzazione; locale senza voto medio globale. Timestamp di consumo indipendente da creazione/modifica, con pareggi come C-002.
 - I2-006: backup cloud e trasferimento Android disattivati esplicitamente prima di introdurre persistenza; application ID e firma debug locale conservati. Test con fixture soltanto su emulatore, evitando installazioni/disinstallazioni automatiche sul Galaxy A54.
 - I2-007: `photo_path` resta nel modello iniziale ma il repository non accetta foto finché manca lo storage della fase 3. La cancellazione di un locale con riferimenti foto inattesi fallisce e preserva i dati; nessuna cancellazione parziale o falso successo.
+
+## Scelte di implementazione della fase 3 – 2026-12-08
+
+Incremento richiesto esplicitamente dal proprietario, partendo da fase 2 pubblicata su main (`0f38d94`). Nessuna decisione di prodotto approvata modificata.
+
+- I3-001: schema Room 1 e nome DB invariati; UPDATE ABORT e confronto `updated_at` per evitare sovrascritture concorrenti. UUID stabili per bozza/nuove anagrafiche, gate sincrono di salvataggio e recupero di un inserimento già commesso. Nessuna migrazione o fallback distruttivo.
+- I3-002: SavedStateHandle e Bundle di primitivi per recuperare il modulo durante ricreazione/ripristino Android; immagini separate in staging privato, senza serializzarle nello stato. Non è una nuova funzione di bozze permanenti. Prezzi BigDecimal/Long, voto inizialmente null.
+- I3-003: Photo Picker con fallback del contratto AndroidX, TakePicture e FileProvider ristretto; nessun nuovo permesso generale. ExifInterface 1.4.2 e API bitmap Android, senza libreria di caricamento immagini aggiuntiva. Solo copie private, mai cancellazione degli originali.
+- I3-004: parametri foto iniziali reversibili (JPEG 92, massimo 3200 px, sorgente 32 MiB/120 Mpx, decodifica circa 12 Mpx); tutte le otto orientazioni, metadati sorgente non copiati. Privilegiare le etichette; collaudo con foto reali sul Galaxy A54 ancora da eseguire, senza pubblicare tali immagini.
+- I3-005: file pronto prima del commit DB; vecchia copia rimossa dopo commit e solo senza riferimenti. Mutex e NonCancellable coordinano il protocollo, recupero orfani all'avvio/dopo scrittura; cleanup fallita comunicata senza negare un salvataggio riuscito. Bozze abbandonate senza lease raccolte dopo sette giorni; nessuna promessa di atomicità SQLite/filesystem.
+- I3-006: lista minima nel Diario e dettaglio/edit/delete autorizzati nella richiesta di fase 3 per provare il ciclo completo. Cataloghi, ricerca/filtri e raggruppamenti di consultazione rimangono fase 4. Nessuna partenza autonoma della fase successiva.
+- I3-007: nuove dipendenze Lifecycle Compose/runtime/saved-state 2.9.4, coerenti con il runtime già risolto; iniezione manuale. Application ID, firma debug locale, versione app, backup disabilitato e icona Android conservati. Test sintetici sull'emulatore; nessun runner distruttivo sul telefono principale.

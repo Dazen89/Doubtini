@@ -11,11 +11,23 @@ interface DiaryRepository {
         experience: Experience,
         newProduct: Product? = null,
         newVenue: Venue? = null,
-    )
+        photoChange: PhotoChange = PhotoChange.Keep,
+    ): WriteOutcome
+
+    suspend fun updateExperience(
+        experience: Experience,
+        expectedUpdatedAt: Long,
+        newProduct: Product? = null,
+        newVenue: Venue? = null,
+        photoChange: PhotoChange = PhotoChange.Keep,
+    ): WriteOutcome
+    suspend fun deleteExperience(id: String, expectedUpdatedAt: Long? = null): WriteOutcome
+    suspend fun cleanupOrphanPhotos(): Boolean
 
     suspend fun getProduct(id: String): Product?
     suspend fun getVenue(id: String): Venue?
     suspend fun getExperience(id: String): Experience?
+    fun observeExperience(id: String): Flow<Experience?>
     fun observeProducts(): Flow<List<Product>>
     fun observeVenues(): Flow<List<Venue>>
     fun observeExperiences(): Flow<List<Experience>>
@@ -24,7 +36,7 @@ interface DiaryRepository {
     fun observeProductContexts(productId: String): Flow<List<ProductContextStatistics>>
     fun observeVenueStatistics(venueId: String): Flow<VenueStatistics>
 
-    /** The caller must obtain explicit confirmation; no destructive UI in phase 2. */
+    /** The caller must obtain explicit confirmation; the venue management UI belongs to phase 4. */
     suspend fun deleteVenue(id: String)
     // Deliberately no product deletion API, including for unused products.
 }

@@ -12,6 +12,9 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.assertTextContains
 import androidx.test.espresso.Espresso.pressBack
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Rule
@@ -56,11 +59,15 @@ class NavigationTest {
             repeat(3) { backMethod ->
                 compose.onNodeWithContentDescription(text(R.string.new_experience)).performClick()
                 compose.onNodeWithTag("bottom_navigation").assertDoesNotExist()
-                compose.onNodeWithText(text(R.string.experience_unavailable)).assertIsDisplayed()
+                compose.waitUntil(10_000) {
+                    compose.onAllNodes(hasTestTag("save_experience") and androidx.compose.ui.test.isEnabled())
+                        .fetchSemanticsNodes().isNotEmpty()
+                }
+                compose.onNodeWithTag("product_query").assertIsDisplayed()
                 when (backMethod) {
                     0 -> compose.onNodeWithContentDescription(text(R.string.navigate_back)).performClick()
                     1 -> pressSystemBack()
-                    else -> compose.onNodeWithText(text(R.string.return_to_section)).performClick()
+                    else -> compose.onNodeWithTag("cancel_form").performClick()
                 }
                 compose.onNodeWithTag("navigation_$route").assertIsSelected()
                 compose.onNodeWithText(text(emptyTitle)).assertIsDisplayed()
@@ -102,9 +109,21 @@ class NavigationTest {
     fun recreationKeepsNewExperienceAndItsOrigin() {
         compose.onNodeWithTag("navigation_diary").performClick()
         compose.onNodeWithContentDescription(text(R.string.new_experience)).performClick()
+        compose.waitUntil(10_000) {
+            compose.onAllNodes(hasTestTag("save_experience") and androidx.compose.ui.test.isEnabled())
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("product_query").performTextInput("Bozza sintetica ricreata")
+        androidx.test.espresso.Espresso.closeSoftKeyboard()
         compose.activityRule.scenario.recreate()
-        compose.onNodeWithText(text(R.string.experience_unavailable)).assertIsDisplayed()
+        compose.waitUntil(10_000) {
+            compose.onAllNodes(hasTestTag("save_experience") and androidx.compose.ui.test.isEnabled())
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("product_query").assertIsDisplayed()
+        compose.onNodeWithTag("product_query").assertTextContains("Bozza sintetica ricreata")
         pressSystemBack()
+        compose.onNodeWithTag("confirm_discard").performClick()
         compose.onNodeWithTag("navigation_diary").assertIsSelected()
     }
 

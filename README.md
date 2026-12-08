@@ -30,7 +30,7 @@ Il codice sorgente e la documentazione sono destinati a un repository pubblico. 
 
 ## Stato
 
-**Fasi 0, 1 e 2 completate; fase 2 verificata il 2026-12-08.** La shell Compose della fase 1 resta invariata. Il livello dati aggiunge Room, modelli Product/Venue/Experience, repository e aggregazioni osservabili; la registrazione via interfaccia resta uno stub fino alla fase 3. Build debug/release, 19 test unitari e 34 test strumentali riusciti. Nessun dato dimostrativo permanente, fotografia, geolocalizzazione o backup manuale. Le fasi 3–7 non sono state avviate. Gli esiti precedenti restano conservati sotto come storico.
+**Fasi 0–3 completate; fase 3 verificata il 2026-12-08.** Registrazione, autocompletamento, dettaglio/modifica/eliminazione delle esperienze e foto private sono collegati a Room. Build debug/release, 29 test unitari e 66 test strumentali riusciti; lint zero errori e otto avvisi. Il Diario offre soltanto il percorso minimo per provare il ciclo completo; consultazione estesa e fasi 4–7 non avviate. Nessun dato dimostrativo permanente, geolocalizzazione, account o backup manuale. Gli esiti delle fasi precedenti sono conservati sotto come storico; risultati attuali nella sezione Fase 3.
 
 Prima di intervenire, leggere `AGENTS.md` e tutta la documentazione collegata. Le osservazioni seguenti descrivono lo stato effettivo; non modificano le decisioni approvate.
 
@@ -38,10 +38,10 @@ Prima di intervenire, leggere `AGENTS.md` e tutta la documentazione collegata. L
 
 Un solo modulo applicativo `:app`, configurazione Gradle Kotlin DSL e catalogo versioni in `gradle/libs.versions.toml`. Namespace, application ID e package dei sorgenti sono `it.dos.doubtini`; versione applicativa `1.0`, codice `1`.
 
-- `app/src/main/`: manifest, `MainActivity`, shell in `ui/DoubtiniApp.kt`, navigazione, componenti, sei schermate e tema Compose; risorse launcher Android invariate.
-- `app/src/main/java/it/dos/doubtini/domain/`: modelli, validazione e contratto del repository; `data/`: entity, DAO, database, vincoli e implementazione Room.
-- `app/src/test/`: 19 test JUnit su validazione, tema, palette e contrasto.
-- `app/src/androidTest/`: 34 test su persistenza, integrità, aggregazioni, privacy e regressione UI tramite `AndroidJUnitRunner`.
+- `app/src/main/`: manifest, `MainActivity`, shell in `ui/DoubtiniApp.kt`, navigazione, ViewModel, modulo e dettaglio esperienza, Diario minimo, schermate principali e tema; risorse launcher Android invariate.
+- `app/src/main/java/it/dos/doubtini/domain/`: modelli, validazione e contratti repository/foto; `data/`: Room, vincoli, repository e storage fotografico privato.
+- `app/src/test/`: 29 test JUnit su modulo, validazione, tema, palette e contrasto.
+- `app/src/androidTest/`: 66 test su persistenza, modifiche, foto, aggregazioni, stato, privacy e UI tramite `AndroidJUnitRunner`.
 - `app/schemas/`: snapshot strutturale Room versione 1, senza dati personali.
 - `gradle/wrapper/`, `gradlew`, `gradlew.bat`: Wrapper tracciato nel repository.
 - `docs/`: requisiti, architettura, decisioni e verifiche effettive.
@@ -66,6 +66,8 @@ Un solo modulo applicativo `:app`, configurazione Gradle Kotlin DSL e catalogo v
 | Room runtime / compiler (fase 2) | 2.8.5 |
 | KSP (fase 2) | 2.3.15 |
 | Coroutine Android (fase 2) | 1.9.0, già presente nel grafo della UI e ora dichiarata direttamente |
+| ExifInterface (fase 3) | 1.4.2 |
+| Lifecycle Compose/runtime/saved-state (fase 3) | 2.9.4, dichiarazioni esplicite coerenti con il runtime già risolto |
 | Test dichiarati (fase 1) | JUnit 4.13.2, AndroidX JUnit 1.3.0, Espresso 3.7.0; test Compose governati dalla BOM |
 | Resolver toolchain | Foojay convention plugin 1.0.0 |
 | Android Studio rilevato | Build `AI-262.10968.63.2622.17032966` |
@@ -76,7 +78,7 @@ La coppia AGP 9.5 / Gradle 9.6.0 e API 37 rispetta la [matrice Android ufficiale
 
 ## Compatibilità con l'architettura documentata
 
-Kotlin, Compose, Material 3 e Navigation Compose restano alle versioni della fase 1. La fase 2 aggiunge Room e KSP, modelli di dominio e repository; le coroutine Android 1.9.0, già risolte transitivamente, sono dichiarate direttamente. ViewModel e registrazione via UI restano alla fase 3, DataStore alla fase 6. Il tema usa ancora Compose `rememberSaveable`. Non sono presenti client remoti, account, sincronizzazione o servizi di posizione.
+Kotlin, Compose, Material 3 e Navigation Compose restano alle versioni della fase 1. La fase 2 aggiunge Room e KSP, dominio e repository; la fase 3 collega ViewModel/UI e storage foto. DataStore resta alla fase 6; il tema usa ancora Compose `rememberSaveable`. Non sono presenti client remoti, account, sincronizzazione o servizi di posizione.
 
 ## Build e test riproducibili
 
@@ -306,3 +308,60 @@ Esito intermedio conservato: prima suite connected con 28 successi e 6 falliment
 Il Galaxy A54 resta il dispositivo principale per prove manuali, ma non era collegato durante questa verifica; non sono state eseguite prove della fase 2 sul telefono, su API 24, con TalkBack reale o di trasferimento OEM Samsung. Non è stata simulata una futura migrazione inesistente né una reinstallazione di Alpha con dati reali. Lo schema iniziale, il rifiuto delle versioni non gestite e la firma locale sono verificati con dati sintetici e APK locali.
 
 La fase 3 dovrà collegare ViewModel/UI al repository, aggiungere registrazione/modifica delle singole esperienze e gestione privata delle foto, preservando la base dati. Non è stata avviata. Nessun APK, log, database, certificato, chiave o screenshot è destinato al repository pubblico; solo sorgenti, schema strutturale e documentazione.
+
+## Fase 3 – Esperienze e fotografie private
+
+Incremento del 2026-12-08 limitato a FUN-001/006/007/010/011/012/013/014/020 e UX-012/013. Verificato all'inizio che main fosse pulito e coincidente con origin/main al commit di fase 2 `0f38d9493445b72cdcb4848505e122ed563e5e7f`. Nessuna implementazione della fase 4.
+
+- Modulo unico per prodotto nuovo/esistente, autocompletamento parziale case-insensitive su nome/produttore, creazione esplicita e categoria obbligatoria solo per nuove bevande. Dati identificativi specifici per categoria facoltativi ed espandibili; nessuna ricompilazione per un prodotto esistente.
+- Voto obbligatorio 1–5 con mezzi punti, inizialmente assente; locale nuovo tramite solo nome, esistente o assente; data/ora precompilate e modificabili, prezzo esatto in centesimi e note facoltativi. Validazione, progressi ed errori italiani; gate contro invii ripetuti e UUID stabili anche al recupero della bozza.
+- Dettaglio esperienza con modifica di dati/associazioni e cancellazione confermata. Transazioni ABORT, controllo della versione attesa, nessuna alterazione delle altre esperienze o cancellazione di anagrafiche. Aggregazioni osservabili aggiornate nei contesti corretti.
+- Una foto da Photo Picker/Fotocamera con anteprima, sostituzione e rimozione. Copia privata persistente indipendente dall'originale, otto orientamenti EXIF normalizzati, metadati personali non copiati, JPEG 92 e lato massimo 3200 px. Staging prima del commit, vecchia foto conservata fino al successo, raccolta idempotente degli orfani e segnalazione della pulizia pendente. Nessuna cancellazione degli originali.
+- Lista minima del Diario per aprire i record; Home/Bevande/Locali mostrano stati coerenti e rimando al Diario quando contengono dati. Nessuna ricerca/filtro/raggruppamento mensile o gestione cataloghi della fase 4.
+
+Nuove dipendenze: ExifInterface 1.4.2 e dichiarazioni esplicite Lifecycle ViewModel Compose, Runtime Compose e ViewModel SavedState 2.9.4. Nessuna libreria di rete, DI o caricamento immagini aggiuntiva. File interessati: `ui/experience/`, `ui/diary/`, shell e stati principali, `domain/`, DAO/repository, `data/storage/PrivatePhotoStorage.kt`, Application, FileProvider/manifest, risorse, Gradle/catalogo e test. Aggiornati README, ROADMAP, TECHNICAL, DATABASE, UI-UX e DECISIONS.
+
+### Conservazione e decisioni tecniche
+
+Application ID `it.dos.doubtini`, nome `doubtini.db`, schema Room 1/snapshot/trigger, versione app e firma debug locale conservati; nessuna migrazione necessaria o distruttiva. Confrontato con apksigner il certificato debug con l'APK baseline locale precedente: coincidente. Nessuna chiave privata esposta, copiata o pubblicata. Backup automatico e trasferimento Android restano disabilitati. Icona Android provvisoria invariata.
+
+SavedStateHandle conserva campi e ID della compilazione per ricreazione/ripristino Android; non è una funzione di bozze permanenti dopo arresto forzato. Il protocollo file/DB non è atomicamente unico: copia finale sincronizzata prima del riferimento Room, transazione, poi pulizia soltanto dei file non referenziati. Fallimenti dopo commit sono manutenzione pendente, non salvataggi da ripetere. Le bozze abbandonate senza lease si raccolgono dopo sette giorni, per proteggere il recupero; errori di scarto possono lasciarle private fino a tale manutenzione. Dettagli e limiti di importazione in TECHNICAL.md, scelte I3 in DECISIONS.md.
+
+### Verifiche automatiche della fase 3
+
+Fixture esclusivamente sintetiche, database di test separati e immagini generate a runtime (quadranti, trasparenza, EXIF sintetici); nessuna foto o DB di test aggiunti al repository. Le prove UI di primo avvio richiedono un'installazione di test vuota. Eseguire il connected **solo sull'emulatore**: il runner può riutilizzare dati all'installazione e disinstalla l'app alla fine. Non usarlo sul Galaxy A54 con dati da preservare.
+
+| Verifica | Esito effettivo |
+|---|---|
+| `:app:assembleDebug` e `:app:assembleRelease` | Riusciti, R8 incluso; release non firmata e non pubblicata |
+| `:app:testDebugUnitTest` | Riuscito: 29 test, nessun fallimento/errore/saltato |
+| `:app:assembleDebugAndroidTest` | Riuscito |
+| `:app:lintDebug` | Riuscito: zero errori, otto avvisi |
+| `:app:connectedDebugAndroidTest`, finale offline | `BUILD SUCCESSFUL`: 66 test, zero fallimenti/errori/saltati, AVD API 37 / Android 17 |
+| Test mirati ExperienceFlowTest + PhotoPrivacyTest | Riusciti: 8 test senza fallimenti/saltati dopo correzione del messaggio sovrapposto a Salva |
+| Firma debug e schema | Certificato pubblico coincidente con la baseline locale; schema/snapshot 1 invariati |
+| Regressioni fasi 1–2 | Tutti i test precedenti inclusi e superati nella suite finale |
+
+Copertura aggiunta: registrazioni nuove/esistenti e locali nuovi/esistenti/assenti, nove voti e campi obbligatori, prezzi/attributi e autocompletamento, edit/delete con altre esperienze intatte, conflitti, medie/ultimi voti/conteggi, rollback, duplicati e recupero di inserimento già commesso. Foto: orientamento, metadati rimossi, ridimensionamento/trasparenza, sorgente preservata, riapertura, sostituzione/rimozione/delete/cascade, riferimenti condivisi, orfani/bozze, input corrotto/grande, errore I/O prima della scrittura e pulizia fallita dopo commit. Stato e UI: annullamenti camera/galleria, recupero da SavedStateHandle e ricreazione Activity, conferme e selettori con ActivityResultRegistry controllato; privacy di permessi, FileProvider e backup; regressioni precedenti incluse.
+
+Lint conserva i sei avvisi della baseline e aggiunge due suggerimenti `UseKtx` sulle API Bitmap, lasciate esplicite. I due controlli custom Lifecycle segnalati come incompatibili non sono stati eseguiti. Restano gli avvisi di Java 25/protobuf e packaging dei simboli nativi; nessuna modifica TLS o globale. Parametri e comandi di verifica corrispondono a quelli riproducibili della fase 2, con seriale `emulator-5554` e task release/debug/unit/lint/compilazione test seguiti dal connected completo; download iniziale Exif/Lifecycle riuscito con HTTPS verificato, esecuzioni successive offline.
+
+Esiti intermedi conservati: prima suite, 58 test raccolti e cinque fallimenti (inizializzazione di una classe JUnit con metodo non void, fixture SQL con colonne invertite e tre prove UI interferite dall'ANR di System UI osservato e chiuso). Corrette le fixture e ripetuti tutti i controlli; poi isolati tre timeout dei flussi UI: il messaggio di successo precedente copriva Salva durante una modifica/inserimento immediato. Corretto il comportamento, senza attese arbitrarie o rimozione delle asserzioni: gli otto test mirati successivi sono riusciti. Dopo la prova manuale, una suite da 65 test aveva soltanto due fallimenti degli stati vuoti perché l'installazione conteneva ancora l'esperienza sintetica manuale; ripetuta sull'installazione di test vuota, tutti i 65 riusciti. Aggiunta poi la prova UI di modifica data/ora: i tentativi iniziali cercavano il numero del giorno/ContentDescription anziché il testo semantico della data completa di Material; corretto il selettore dopo ispezione dell'albero. Suite finale da **66 test tutti superati**, lint finale riuscito, comando concluso in 2 minuti e 12 secondi. Nessun test disabilitato o saltato.
+
+Ultima esecuzione completa, successiva alle build debug/release e ai 29 test unitari riusciti:
+
+```powershell
+$env:JAVA_HOME = 'C:/Program Files/Android/Android Studio/jbr'
+$env:ANDROID_SERIAL = 'emulator-5554'
+.\gradlew.bat --offline --no-configuration-cache --no-daemon --max-workers=2 '-Dorg.gradle.jvmargs=-Xmx1024m -Dfile.encoding=UTF-8' '-Pkotlin.compiler.execution.strategy=in-process' :app:lintDebug :app:connectedDebugAndroidTest --continue --console=plain
+```
+
+Controllati diff e indice Git: solo sorgenti, risorse testuali, test sintetici e documentazione; nessun database, foto, APK, chiave o configurazione locale nei candidati. Scansione euristica senza indicatori di segreti noti; output e immagini diagnostiche esclusi dal `.gitignore`. Nessun nuovo asset o licenza del progetto. Questo controllo non è un audit assoluto dei segreti né delle licenze transitive.
+
+### Prove manuali e limiti della fase 3
+
+Prova eseguita dall'agente sull'AVD API 37 tramite ADB, distinta dai test automatici: creazione di bevanda Vino e voto 4,5 senza locale, Photo Picker Android reale con etichetta generata sinteticamente, anteprima leggibile, apertura/annullamento della fotocamera mantenendo la foto precedente, acquisizione/conferma della scena virtuale dell'emulatore, salvataggio e dettaglio. Terminato e riavviato il processo con `am force-stop` / `am start`: Home, Diario e dettaglio hanno ricaricato dati e fotografia privata. Eseguite installazioni sostitutive `adb install -r`; la prova non equivale a un upgrade da dati reali di fase 2. Immagini diagnostiche e fixture locali restano escluse da Git.
+
+Il **Galaxy A54 non era collegato**: nessuna prova manuale della fase 3 su dispositivo fisico, fotocamera/galleria Samsung, aggiornamento della sua installazione, leggibilità di vere etichette o condizioni di memoria/storage reali. Non eseguiti API 24/fallback del selettore su vecchi Android, TalkBack reale, power-loss del filesystem o una futura migrazione di schema inesistente. Le scelte di compressione restano da verificare sul telefono principale. Non è stato misurato l'obiettivo indicativo di 20 secondi.
+
+La fase 4 rimane non avviata. La base di registrazione prepara il collaudo Alpha sul Galaxy e il successivo lavoro di consultazione, che richiede un nuovo incarico. Backup manuale e recupero dopo disinstallazione/cancellazione dati non sono disponibili: aggiornare il telefono senza disinstallare, mantenendo la chiave debug locale.

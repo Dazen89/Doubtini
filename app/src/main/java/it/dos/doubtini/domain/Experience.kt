@@ -11,7 +11,7 @@ data class Experience(
     val venueId: String? = null,
     val priceCents: Long? = null,
     val notes: String? = null,
-    /** Reserved for phase 3. No photo is accepted by the phase 2 repository. */
+    /** A managed private file name, never an external URI or absolute path. */
     val photoPath: String? = null,
     val createdAt: Long = System.currentTimeMillis(),
     val updatedAt: Long = createdAt,

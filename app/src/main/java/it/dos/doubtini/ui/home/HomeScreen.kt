@@ -17,7 +17,8 @@ import it.dos.doubtini.ui.components.EmptyState
 import it.dos.doubtini.ui.components.ScreenContent
 
 @Composable
-fun HomeScreen(onOpenProducts: () -> Unit, onOpenVenues: () -> Unit) {
+fun HomeScreen(onOpenProducts: () -> Unit, onOpenVenues: () -> Unit,
+    hasExperiences: Boolean = false, onOpenDiary: () -> Unit = {}) {
     ScreenContent {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
@@ -34,9 +35,12 @@ fun HomeScreen(onOpenProducts: () -> Unit, onOpenVenues: () -> Unit) {
         }
         EmptyState(
             R.drawable.ic_diary,
-            stringResource(R.string.home_empty_title),
-            stringResource(R.string.home_empty_description),
+            stringResource(if (hasExperiences) R.string.home_saved_title else R.string.home_empty_title),
+            stringResource(if (hasExperiences) R.string.home_saved_description else R.string.home_empty_description),
         )
+        if (hasExperiences) OutlinedButton(onClick = onOpenDiary, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.diary_open))
+        }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
                 stringResource(R.string.home_explore),

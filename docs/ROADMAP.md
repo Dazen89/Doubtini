@@ -2,14 +2,14 @@
 
 Revisione 1.1 – 2026-12-04
 
-**Fasi 0, 1 e 2 completate.** Fase 0 verificata il 2026-12-04, fase 1 il 2026-12-07 e fase 2 il 2026-12-08, con attribuzione delle prove e limiti nel [README](../README.md). Le fasi 3–7 non sono state avviate. Il Samsung Galaxy A54 è il riferimento principale per verifiche manuali; priorità a una Alpha funzionale, stabile e capace di conservare i dati, senza rifiniture estetiche non necessarie. Ogni fase termina con verifiche, documentazione e, dal 2026-12-08, commit/push autorizzati delle sole fasi completate e controllate. Non avviare automaticamente la successiva.
+**Fasi 0–3 completate.** Fase 0 verificata il 2026-12-04, fase 1 il 2026-12-07, fasi 2 e 3 il 2026-12-08, con attribuzione delle prove e limiti nel [README](../README.md). Le fasi 4–7 non sono state avviate. Il Samsung Galaxy A54 è il riferimento principale per verifiche manuali; priorità a una Alpha funzionale, stabile e capace di conservare i dati, senza rifiniture estetiche non necessarie. Ogni fase termina con verifiche, documentazione e, dal 2026-12-08, commit/push autorizzati delle sole fasi completate e controllate. Non avviare automaticamente la successiva.
 
 | Fase | Obiettivo | Requisiti principali |
 |---|---|---|
 | 0 – Completata | Verifica progetto, Gradle, Git, SDK, baseline build | AGENTS, TECHNICAL |
 | 1 – Completata | Struttura Compose, tema Wine & Gold, navigazione e stati iniziali | UX-001/002/006, BRAND |
 | 2 – Completata | Room, modelli Product/Venue/Experience, DAO, repository, validazione e aggregazioni | FUN-005/006/011/013, DATABASE |
-| 3 | Registrazione, autocompletamento, modifica esperienza e foto | FUN-001/007/010/012/014/020, UX-012/013 |
+| 3 – Completata | Registrazione, autocompletamento, modifica esperienza e foto | FUN-001/007/010/012/014/020, UX-012/013 |
 | 4 | Consultazione Bevande, Locali, Diario, ricerca e azioni di gestione | FUN-002/003/004/016/017/021, UX-004/007–012 |
 | 5 | Localizzazione in primo piano, Home contestuale e interruttore | FUN-008/009/022, UX-003/005 |
 | 6 | Backup, ripristino sostitutivo e impostazioni | FUN-018/019/022, UX-014 |
@@ -43,11 +43,21 @@ Backup automatico e trasferimento Android disattivati prima della persistenza; a
 
 Build debug/release, 19 test unitari, 34 test strumentali su API 37 (inclusi tutti i 10 della fase 1) riusciti senza saltati; lint zero errori e sei avvisi già presenti. Controllo diff/pubblicazione e dettagli riproducibili nel README. Incidenti della prima suite e relative correzioni documentati; nessuna asserzione rimossa.
 
-Il Galaxy A54 non era collegato: non eseguite nuove prove della fase 2 sul telefono, API 24 o trasferimento Samsung. La UI resta quella della fase 1 e non registra ancora esperienze. La fase 3 è pronta a partire dal livello dati verificato, ma resta non avviata e richiede un'istruzione del proprietario. Foto/registrazione/backup/geolocalizzazione operativi non sono stati anticipati.
+Il Galaxy A54 non era collegato: non eseguite nuove prove della fase 2 sul telefono, API 24 o trasferimento Samsung. Alla chiusura della fase 2 la UI era ancora quella della fase 1; la successiva registrazione/fotografia è stata autorizzata esplicitamente ed è descritta sotto. Backup e geolocalizzazione operativi non sono stati anticipati.
 
-### 3 – Registrazione
+### 3 – Registrazione (completata)
 
 Creare esperienza con prodotto nuovo/esistente e locale nuovo/esistente/assente. Riutilizzare anagrafiche con autocompletamento parziale case-insensitive. Data/ora modificabili, voto obbligatorio con mezze stelle, prezzo e note facoltativi. Una sola foto da camera/galleria, conservata dopo riavvio o cancellazione originale; annullamento selezione e sostituzione sicuri. Edit e delete esperienza rispettano lo storico e le altre anagrafiche.
+
+Stato di chiusura (2026-12-08), partendo da main pubblicato di fase 2 `0f38d94`: modulo effettivo con ViewModel/repository, selezione/creazione esplicita e autocompletamento, campi per categoria espandibili, voto senza preselezione, locale facoltativo, data/ora, prezzo e note. Dettaglio/edit/delete confermato e percorso minimo nel Diario autorizzato per provare il ciclo completo. Nessuna consultazione estesa della fase 4.
+
+Foto singola tramite Photo Picker con fallback AndroidX e TakePicture/FileProvider ristretto, senza permessi generali; storage privato persistente, normalizzazione orientamento, ricodifica JPEG e rimozione dei metadati sorgente. Staging, protezione della vecchia copia fino al commit, errori/cancellazioni senza perdita dei dati salvati, pulizia dei riferimenti non più usati e recupero degli orfani. UUID stabili e gate contro invii ripetuti, confronto di versione per modifiche concorrenti. Schema/nome DB, firma debug locale e application ID invariati; nessuna migrazione distruttiva, backup automatico sempre disabilitato.
+
+Build debug/release, 29 test unitari e **66 test strumentali finali su API 37 tutti riusciti**, nessun saltato; incluse regressioni precedenti. Lint zero errori e otto avvisi (sei preesistenti e due suggerimenti KTX Bitmap; due controlli custom Lifecycle non caricati). Test sintetici per transazioni/aggregazioni, edit/delete, foto/EXIF/orientamento/errori I/O/orfani, stato/duplicati/annullamenti, autocompletamento, data/ora e privacy. Esiti intermedi e comandi effettivi nel README.
+
+Prova manuale dell'agente sull'emulatore: selettore foto reale con etichetta sintetica leggibile, annullamento camera conservando la foto precedente, acquisizione della scena virtuale, salvataggio e dettaglio, riavvio del processo con dati/foto nuovamente leggibili. Galaxy A54 non collegato: collaudo fisico Samsung e vere etichette da eseguire; non verificati API 24/fallback reale, TalkBack, power-loss e upgrade da dati reali. Questi limiti sono distinti dai test automatici riusciti. Nessuna foto/database/credenziale o APK pubblicati.
+
+La fase 3 prepara una Alpha registrabile per collaudo sul Galaxy A54. La fase 4 è pronta a essere pianificata su questa base, ma non è stata avviata e richiede un nuovo incarico.
 
 ### 4 – Consultazione
 

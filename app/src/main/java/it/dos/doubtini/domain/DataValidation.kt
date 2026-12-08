@@ -63,7 +63,7 @@ object DataValidation {
         timestamps(value.createdAt, value.updatedAt)
         require(value.rating in 2..10) { "Rating must be between 2 and 10 half-stars" }
         require(value.priceCents == null || value.priceCents >= 0) { "Invalid price" }
-        require(value.photoPath == null) { "Photo storage is not available in phase 2" }
+        require(value.photoPath == null || ManagedPhoto.isValidName(value.photoPath)) { "Invalid photo reference" }
         // consumedAt is intentionally independent from insertion/update time.
         return value.copy(notes = optional(value.notes))
     }

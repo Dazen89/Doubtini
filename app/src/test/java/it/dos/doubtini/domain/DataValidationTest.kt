@@ -128,9 +128,13 @@ class DataValidationTest {
         }
     }
 
-    @Test fun photosCannotBeAcceptedBeforePrivateStorageExists() {
-        assertThrows(IllegalArgumentException::class.java) {
-            DataValidation.experience(experience.copy(photoPath = "synthetic.jpg"))
+    @Test fun photosUseOnlyManagedNamesAndRejectExternalPaths() {
+        val name = UUID.randomUUID().toString() + ".jpg"
+        assertEquals(name, DataValidation.experience(experience.copy(photoPath = name)).photoPath)
+        listOf("synthetic.jpg", "../$name", "/$name", "content://synthetic/$name", name.uppercase()).forEach {
+            assertThrows(IllegalArgumentException::class.java) {
+                DataValidation.experience(experience.copy(photoPath = it))
+            }
         }
     }
 }
