@@ -13,7 +13,8 @@ import it.dos.doubtini.ui.browse.*
 import it.dos.doubtini.ui.components.EmptyState
 
 @Composable
-fun VenuesScreen(state: BrowseState, model: BrowseViewModel, onOpen: (String) -> Unit) {
+fun VenuesScreen(state: BrowseState, model: BrowseViewModel, onOpen: (String) -> Unit,
+    nearby: Set<String> = emptySet()) {
     BrowseList("venues_list") {
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -28,6 +29,6 @@ fun VenuesScreen(state: BrowseState, model: BrowseViewModel, onOpen: (String) ->
             EmptyState(R.drawable.ic_venues, stringResource(R.string.venues_empty_title), stringResource(R.string.venues_empty_description))
         } else if (state.venues.isEmpty()) item {
             NoResults { model.change { it.copy(venueQuery = "") } }
-        } else items(state.venues, key = { it.venue.id }) { row -> VenueCard(row) { onOpen(row.venue.id) } }
+        } else items(state.venues, key = { it.venue.id }) { row -> VenueCard(row, nearby = row.venue.id in nearby) { onOpen(row.venue.id) } }
     }
 }

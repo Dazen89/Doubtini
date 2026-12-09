@@ -31,6 +31,9 @@ data class ExperienceDraft(
     val venueQuery: String = "",
     val selectedVenueId: String? = null,
     val createVenue: Boolean = false,
+    val venueLatitude: Double? = null,
+    val venueLongitude: Double? = null,
+    val suggestedVenue: Boolean = false,
     val rating: Int? = null,
     val consumedAt: Long = startedAt,
     val price: String = "",
@@ -81,6 +84,10 @@ object ExperienceFormRules {
         } else if (selected == null) errors.add(EditorIssue.PRODUCT)
         if (draft.rating == null || draft.rating !in 2..10) errors.add(EditorIssue.RATING)
         val selectedVenue = venues.firstOrNull { it.id == draft.selectedVenueId }
+        if (draft.createVenue && ((draft.venueLatitude == null) != (draft.venueLongitude == null) ||
+                (draft.venueLatitude != null && !LocationRules.validCoordinates(draft.venueLatitude, draft.venueLongitude!!)))) {
+            errors.add(EditorIssue.VENUE)
+        }
         if ((draft.createVenue && draft.venueQuery.isBlank()) ||
             (!draft.createVenue && draft.venueQuery.isNotBlank() && selectedVenue == null)) {
             errors.add(EditorIssue.VENUE)
@@ -108,6 +115,7 @@ object ExperienceFormRules {
         ) else null
         val newVenue = if (draft.createVenue) Venue(
             id = draft.newVenueId, name = draft.venueQuery, createdAt = draft.startedAt,
+            latitude = draft.venueLatitude, longitude = draft.venueLongitude,
         ) else null
         val experience = Experience(
             id = draft.experienceId, productId = newProduct?.id ?: selected!!.id,

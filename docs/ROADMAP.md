@@ -2,7 +2,7 @@
 
 Revisione 1.1 – 2026-12-04
 
-**Fasi 0–4 completate.** Fase 0 verificata il 2026-12-04, fase 1 il 2026-12-07, fasi 2 e 3 il 2026-12-08, fase 4 il 2026-12-09, con attribuzione delle prove e limiti nel [README](../README.md). Le fasi 5–7 non sono state avviate. Il Samsung Galaxy A54 è il riferimento principale per verifiche manuali; priorità a una Alpha funzionale, stabile e capace di conservare i dati, senza rifiniture estetiche non necessarie. Ogni fase termina con verifiche, documentazione e, dal 2026-12-08, commit/push autorizzati delle sole fasi completate e controllate. Non avviare automaticamente la successiva.
+**Fasi 0–5 completate nell'implementazione e nelle verifiche automatiche.** Fase 0 verificata il 2026-12-04, fase 1 il 2026-12-07, fasi 2 e 3 il 2026-12-08, fasi 4 e 5 il 2026-12-09, con attribuzione delle prove e limiti nel [README](../README.md). Collaudo geografico della fase 5 sul campo ancora da eseguire con la checklist dedicata; fasi 6–7 non avviate. Il Samsung Galaxy A54 è il riferimento principale per verifiche manuali; priorità a una Alpha funzionale, stabile e capace di conservare i dati, senza rifiniture estetiche non necessarie. Ogni fase termina con verifiche, documentazione e, dal 2026-12-08, commit/push autorizzati delle sole fasi completate e controllate. Non avviare automaticamente la successiva.
 
 | Fase | Obiettivo | Requisiti principali |
 |---|---|---|
@@ -11,7 +11,7 @@ Revisione 1.1 – 2026-12-04
 | 2 – Completata | Room, modelli Product/Venue/Experience, DAO, repository, validazione e aggregazioni | FUN-005/006/011/013, DATABASE |
 | 3 – Completata | Registrazione, autocompletamento, modifica esperienza e foto | FUN-001/007/010/012/014/020, UX-012/013 |
 | 4 – Completata | Consultazione Bevande, Locali, Diario, ricerca e azioni di gestione | FUN-002/003/004/016/017/021, UX-004/007–012 |
-| 5 | Localizzazione in primo piano, Home contestuale e interruttore | FUN-008/009/022, UX-003/005 |
+| 5 – Implementata e verificata automaticamente | Localizzazione in primo piano, Home contestuale e interruttore; checklist fisica predisposta | FUN-008/009/022, UX-003/005 |
 | 6 | Backup, ripristino sostitutivo e impostazioni | FUN-018/019/022, UX-014 |
 | 7 | Collaudo integrato, rifiniture e APK | Tutti |
 
@@ -73,9 +73,19 @@ Build debug/release, 40 test unitari e **85 test strumentali finali su API 37 tu
 
 Nessuna prova fisica della fase 4: Galaxy A54 non collegato. Il collaudo fisico comunicato dal proprietario riguarda la fase 3. Non verificati API 24, TalkBack reale o prestazioni su grandi archivi; filtri di sessione non persistenti dopo morte del processo. Alpha pronta al collaudo della consultazione sul Galaxy. Fase 5 **non avviata**: nessuna acquisizione posizione o raccomandazione predittiva.
 
-### 5 – Contesto geografico
+### 5 – Contesto geografico (implementato e verificato automaticamente)
+
+L'incarico del 2026-12-09 conferma il collaudo fisico della fase 4 da parte del proprietario: tutti e nove i controlli su Galaxy A54 superati, per conservazione dati/foto, ricerca/consultazione/aggregazioni, precompilazione, filtri, rinomina ed eliminazione locali. Non sono prove fisiche dell'agente. Autorizzata ora esclusivamente la fase 5; nessuna fase 6 o revisione grafica generale.
 
 Salvare coordinate facoltative dei locali, confrontare con posizione corrente solo in primo piano. Verificare casi: un candidato, più candidati, nessuno, permesso negato, posizione imprecisa/indisponibile, riconoscimento disabilitato. Home mostra ultimo consumo e riepilogo quando pertinente. Nessuna richiesta background, nessun catalogo esterno, selezione locale manuale sempre possibile. Provare locali ravvicinati e interni su dispositivo.
+
+Stato del 2026-12-09, partendo da main pubblicato di fase 4 `571b9af`: richieste singole Android al solo ingresso/ritorno visibile con permessi già concessi, oppure su azione esplicita; annullamento in background e nessuna cronologia. Nuovo locale con coordinate facoltative, senza modificare anagrafiche esistenti. Matching Haversine con accuratezza/freschezza, casi distinti e scelta manuale in caso di più candidati. Home riusa ultima esperienza e aggregazioni di fase 4, foto/nota, dettaglio e registrazione suggerita cambiabile/rimuovibile; ricerca e manualità preservate. Interruttore persistente DataStore, default spento; permessi solo su azione contestuale, nessun prompt automatico dopo rifiuto.
+
+Soglie iniziali centralizzate: 40 m più accuratezza corrente, accuratezza ≤ 50 m, età ≤ 120 s monotoni, raccolta provider 10 s e limite complessivo 12 s. Non sono certezza di presenza e restano da tarare sul Galaxy. Unica dipendenza diretta nuova DataStore Preferences 1.1.7; schema 1, ID app, DB, firma debug, backup disabilitato e identità visiva conservati. Nessun servizio remoto, geocoding o background tracking.
+
+Build debug/release e lint riusciti; **50 unitari e 107 strumentali su API 37 superati**, nessun errore/fallimento/saltato, regressioni delle fasi precedenti incluse. Test dell'adattatore Android con provider sintetico dedicato, persistenza preferenza/coordinate, lifecycle, revoche/errori, scadenza, ambiguità, Home e conservazione dei dati. Lint zero errori e 16 avvisi, due controlli custom Lifecycle non caricati. Incidenti intermedi e comandi effettivi nel README.
+
+Telefono collegato ma escluso esplicitamente dal runner: nessuna prova fisica della fase 5, installazione o lettura dei dati del Galaxy da parte dell'agente. Per richiesta del proprietario, predisposta [checklist per il successivo collaudo](PHASE5-GALAXY-CHECKLIST.md), soprattutto interni/locali vicini; risultati ancora da comunicare. Locali esistenti senza coordinate restano manuali (O-003); API 24, comportamento Samsung reale, TalkBack e consumo energetico non verificati. Fase 6 e restyling **non avviati**.
 
 ### 6 – Backup
 

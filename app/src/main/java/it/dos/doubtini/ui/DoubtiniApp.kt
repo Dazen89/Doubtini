@@ -25,6 +25,9 @@ import it.dos.doubtini.R
 import it.dos.doubtini.data.storage.PrivatePhotoStorage
 import it.dos.doubtini.domain.DiaryRepository
 import it.dos.doubtini.domain.HistoryScope
+import it.dos.doubtini.domain.LocationGateway
+import it.dos.doubtini.domain.RecognitionPreferences
+import it.dos.doubtini.ui.location.*
 import it.dos.doubtini.ui.browse.*
 import it.dos.doubtini.ui.components.ScreenContent
 import it.dos.doubtini.ui.diary.*
@@ -37,20 +40,22 @@ import it.dos.doubtini.ui.theme.DoubtiniTheme
 import it.dos.doubtini.ui.theme.ThemeMode
 import it.dos.doubtini.ui.venues.VenuesScreen
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.map
 
 private const val DETAIL = "experience/{id}"
 private const val EDIT = "experience/{id}/edit"
 private const val PRODUCT = "product/{id}"
 private const val VENUE = "venue/{id}"
 private const val HISTORY = "history?productId={productId}&venueId={venueId}&withoutVenue={withoutVenue}"
-private const val NEW = "new_experience?productId={productId}&venueId={venueId}"
+private const val NEW = "new_experience?productId={productId}&venueId={venueId}&suggested={suggested}"
 
 private fun historyRoute(scope: HistoryScope): String = "history?" + listOfNotNull(
     scope.productId?.let { "productId=$it" }, scope.venueId?.let { "venueId=$it" },
     "withoutVenue=${scope.withoutVenue}").joinToString("&")
 
-private fun newExperienceRoute(productId: String? = null, venueId: String? = null): String =
-    "new_experience" + listOfNotNull(productId?.let { "productId=$it" }, venueId?.let { "venueId=$it" })
+private fun newExperienceRoute(productId: String? = null, venueId: String? = null, suggested: Boolean = false): String =
+    "new_experience" + listOfNotNull(productId?.let { "productId=$it" }, venueId?.let { "venueId=$it" },
+        "suggested=true".takeIf { suggested })
         .joinToString("&").let { if (it.isEmpty()) "" else "?$it" }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -59,6 +64,8 @@ fun DoubtiniApp(
     onDarkThemeChanged: (Boolean) -> Unit = {},
     repository: DiaryRepository? = null,
     photos: PrivatePhotoStorage? = null,
+    locationGateway: LocationGateway? = null,
+    recognitionPreferences: RecognitionPreferences? = null,
 ) {
     val application = LocalContext.current.applicationContext as DoubtiniApplication
     val diaryRepository = repository ?: application.repository
@@ -67,6 +74,13 @@ fun DoubtiniApp(
         initializer { BrowseViewModel(diaryRepository, photoStorage) }
     })
     val diaryState by diaryModel.state.collectAsStateWithLifecycle()
+    val geolocation: GeolocationViewModel = viewModel(factory = viewModelFactory { initializer {
+        GeolocationViewModel(locationGateway ?: application.locationGateway,
+            recognitionPreferences ?: application.recognitionPreferences, diaryModel.state.map { it.index.snapshot.venues })
+    } })
+    val geoState by geolocation.state.collectAsStateWithLifecycle()
+    BindForegroundLocation(geolocation)
+    val requestLocationPermission = rememberLocationPermissionRequest { geolocation.permissionsChanged() }
     // Theme persistence remains scheduled for phase 6.
     var themeMode by rememberSaveable { mutableStateOf(ThemeMode.SYSTEM) }
     val darkTheme = themeMode.isDark(isSystemInDarkTheme())
@@ -164,7 +178,10 @@ fun DoubtiniApp(
             },
             floatingActionButton = {
                 if (isMainDestination) ExtendedFloatingActionButton(
-                    onClick = { navController.navigate(Destination.NEW_EXPERIENCE.route) { launchSingleTop = true } },
+                    onClick = {
+                        val suggested = if (destination == Destination.HOME) geolocation.suggestedVenueId() else null
+                        navController.navigate(newExperienceRoute(venueId = suggested, suggested = suggested != null)) { launchSingleTop = true }
+                    },
                     containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary,
                     icon = { Icon(painterResource(R.drawable.ic_add), stringResource(R.string.new_experience)) },
@@ -181,6 +198,10 @@ fun DoubtiniApp(
                             onOpenProducts = { navigateToMain(Destination.PRODUCTS) },
                             onOpenVenues = { navigateToMain(Destination.VENUES) },
                             onOpenDiary = openDiary, onProduct = openProduct, onVenue = openVenue, onExperience = openExperience,
+                            geolocation = geolocation, onPermission = requestLocationPermission,
+                            onSettings = { navController.navigate(Destination.SETTINGS.route) },
+                            onNewAtVenue = { id -> if (geolocation.suggestedVenueId() == id)
+                                navController.navigate(newExperienceRoute(venueId = id, suggested = true)) },
                         )
                     }
                 }
@@ -191,7 +212,7 @@ fun DoubtiniApp(
                 }
                 composable(Destination.VENUES.route) {
                     MainLoadState(diaryState, diaryModel::retry) {
-                        VenuesScreen(diaryState, diaryModel, openVenue)
+                        VenuesScreen(diaryState, diaryModel, openVenue, geoState.candidates.map { it.venueId }.toSet())
                     }
                 }
                 composable(Destination.DIARY.route) {
@@ -201,18 +222,22 @@ fun DoubtiniApp(
                     }
                 }
                 composable(Destination.SETTINGS.route) {
-                    SettingsScreen(themeMode, onThemeModeChange = { themeMode = it })
+                    SettingsScreen(themeMode, onThemeModeChange = { themeMode = it }, geoState = geoState,
+                        onRecognitionChange = geolocation::setEnabled, onPermission = requestLocationPermission,
+                        onRetryPreferences = geolocation::retryPreferences)
                 }
                 composable(NEW, arguments = listOf(
                     navArgument("productId") { type = NavType.StringType; nullable = true; defaultValue = null },
                     navArgument("venueId") { type = NavType.StringType; nullable = true; defaultValue = null },
+                    navArgument("suggested") { type = NavType.BoolType; defaultValue = false },
                 )) { entry ->
                     val model: ExperienceEditorViewModel = viewModel(viewModelStoreOwner = entry,
                         factory = viewModelFactory { initializer {
                             ExperienceEditorViewModel(diaryRepository, photoStorage, createSavedStateHandle(),
-                                initialProductId = entry.arguments?.getString("productId"), initialVenueId = entry.arguments?.getString("venueId"))
+                                initialProductId = entry.arguments?.getString("productId"), initialVenueId = entry.arguments?.getString("venueId"),
+                                initialVenueSuggested = entry.arguments?.getBoolean("suggested") == true)
                         } })
-                    ExperienceEditorScreen(model, registerEditorBack,
+                    ExperienceEditorScreen(model, registerEditorBack, geolocation = geolocation,
                         onSaved = { id, pending ->
                             navController.navigate("experience/$id") {
                                 popUpTo(entry.destination.id) { inclusive = true }
@@ -244,7 +269,7 @@ fun DoubtiniApp(
                         factory = viewModelFactory { initializer {
                             ExperienceEditorViewModel(diaryRepository, photoStorage, createSavedStateHandle(), id)
                         } })
-                    ExperienceEditorScreen(model, registerEditorBack,
+                    ExperienceEditorScreen(model, registerEditorBack, geolocation = geolocation,
                         onSaved = { _, pending -> navController.popBackStack(); notify(savedMessage, pending) },
                         onDiscarded = { pending ->
                             navController.popBackStack()

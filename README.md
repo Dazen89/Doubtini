@@ -27,10 +27,11 @@ Il codice sorgente e la documentazione sono destinati a un repository pubblico. 
 | [TECHNICAL.md](docs/TECHNICAL.md) | Stack, architettura e strategie tecniche |
 | [ROADMAP.md](docs/ROADMAP.md) | Sequenza di implementazione e criteri di verifica |
 | [DECISIONS.md](docs/DECISIONS.md) | Decisioni, proposte e questioni aperte |
+| [PHASE5-GALAXY-CHECKLIST.md](docs/PHASE5-GALAXY-CHECKLIST.md) | Collaudo geografico sul telefono, da eseguire |
 
 ## Stato
 
-**Fasi 0–4 completate; fase 4 verificata il 2026-12-09.** Consultazione reale di Bevande/Locali/Diario, ricerca e filtri, confronto dei contesti, rinomina e cancellazione locale confermata si aggiungono alla registrazione e alle foto private della fase 3. Build debug/release, 40 test unitari e 85 test strumentali riusciti; lint zero errori e otto avvisi preesistenti. Fasi 5–7 non avviate. Nessun dato dimostrativo permanente, geolocalizzazione, account o backup manuale. Il proprietario ha collaudato la fase 3 sul Galaxy A54; la fase 4 è verificata dall'agente sull'emulatore, non sul telefono. Esiti precedenti conservati come storico; risultati attuali nella sezione Fase 4.
+**Fasi 0–5 completate; fase 5 verificata automaticamente il 2026-12-09.** Riconoscimento geografico in primo piano e Home contestuale si aggiungono ai cataloghi, al Diario e alla registrazione con foto private. Build debug/release, 50 test unitari e 107 test strumentali riusciti; lint zero errori e 16 avvisi dettagliati sotto. Fasi 6–7 non avviate. Nessun dato dimostrativo permanente, account, rete applicativa, tracking o backup manuale. Il proprietario ha collaudato le fasi 3 e 4 sul Galaxy A54; per la fase 5 è predisposta la checklist fisica, non ancora eseguita dall'agente. Risultati attuali nella sezione Fase 5, esiti precedenti conservati come storico.
 
 Prima di intervenire, leggere `AGENTS.md` e tutta la documentazione collegata. Le osservazioni seguenti descrivono lo stato effettivo; non modificano le decisioni approvate.
 
@@ -38,10 +39,10 @@ Prima di intervenire, leggere `AGENTS.md` e tutta la documentazione collegata. L
 
 Un solo modulo applicativo `:app`, configurazione Gradle Kotlin DSL e catalogo versioni in `gradle/libs.versions.toml`. Namespace, application ID e package dei sorgenti sono `it.dos.doubtini`; versione applicativa `1.0`, codice `1`.
 
-- `app/src/main/`: manifest, `MainActivity`, shell in `ui/DoubtiniApp.kt`, navigazione, ViewModel, modulo e dettaglio esperienza, Diario minimo, schermate principali e tema; risorse launcher Android invariate.
+- `app/src/main/`: manifest, `MainActivity`, shell in `ui/DoubtiniApp.kt`, navigazione, ViewModel, modulo/dettaglio esperienza, cataloghi, Diario, Home contestuale e tema; risorse launcher Android invariate.
 - `app/src/main/java/it/dos/doubtini/domain/`: modelli, validazione e contratti repository/foto; `data/`: Room, vincoli, repository e storage fotografico privato.
-- `app/src/test/`: 29 test JUnit su modulo, validazione, tema, palette e contrasto.
-- `app/src/androidTest/`: 66 test su persistenza, modifiche, foto, aggregazioni, stato, privacy e UI tramite `AndroidJUnitRunner`.
+- `app/src/test/`: test JUnit su modulo, validazione, ricerca/filtri, matching geografico, tema, palette e contrasto.
+- `app/src/androidTest/`: test su persistenza, modifiche, foto, aggregazioni, posizione/preferenze, stato, privacy e UI tramite `AndroidJUnitRunner`; conteggi finali nelle sezioni delle fasi.
 - `app/schemas/`: snapshot strutturale Room versione 1, senza dati personali.
 - `gradle/wrapper/`, `gradlew`, `gradlew.bat`: Wrapper tracciato nel repository.
 - `docs/`: requisiti, architettura, decisioni e verifiche effettive.
@@ -68,6 +69,7 @@ Un solo modulo applicativo `:app`, configurazione Gradle Kotlin DSL e catalogo v
 | Coroutine Android (fase 2) | 1.9.0, già presente nel grafo della UI e ora dichiarata direttamente |
 | ExifInterface (fase 3) | 1.4.2 |
 | Lifecycle Compose/runtime/saved-state (fase 3) | 2.9.4, dichiarazioni esplicite coerenti con il runtime già risolto |
+| DataStore Preferences (fase 5) | 1.1.7, sola preferenza di riconoscimento geografico |
 | Test dichiarati (fase 1) | JUnit 4.13.2, AndroidX JUnit 1.3.0, Espresso 3.7.0; test Compose governati dalla BOM |
 | Resolver toolchain | Foojay convention plugin 1.0.0 |
 | Android Studio rilevato | Build `AI-262.10968.63.2622.17032966` |
@@ -78,7 +80,7 @@ La coppia AGP 9.5 / Gradle 9.6.0 e API 37 rispetta la [matrice Android ufficiale
 
 ## Compatibilità con l'architettura documentata
 
-Kotlin, Compose, Material 3 e Navigation Compose restano alle versioni della fase 1. La fase 2 aggiunge Room e KSP, dominio e repository; la fase 3 collega ViewModel/UI e storage foto. DataStore resta alla fase 6; il tema usa ancora Compose `rememberSaveable`. Non sono presenti client remoti, account, sincronizzazione o servizi di posizione.
+Kotlin, Compose, Material 3 e Navigation Compose restano alle versioni della fase 1. La fase 2 aggiunge Room e KSP, dominio e repository; la fase 3 collega ViewModel/UI e storage foto. La fase 5 introduce DataStore soltanto per l'interruttore geografico e le API Android di posizione in primo piano; il tema usa ancora Compose `rememberSaveable` fino alla fase 6. Nessun client remoto, account, sincronizzazione o servizio di tracking.
 
 ## Build e test riproducibili
 
@@ -427,4 +429,77 @@ Gli otto avvisi lint sono i sei della baseline più due `UseKtx` già presenti s
 
 Il Galaxy A54 resta il dispositivo principale per il collaudo manuale. **Nessuna prova fisica della fase 4 eseguita dall'agente**: il telefono non è collegato. Il collaudo comunicato dal proprietario riguarda la fase 3. Restano da verificare la consultazione con dati reali sul telefono, accessibilità TalkBack, API 24, archivi molto grandi e prestazioni misurate. Il catalogo è caricato in memoria per la Alpha personale; non sono stati introdotti paging o indici non necessari senza una misura che li giustifichi. Nessuna nuova migrazione di schema da provare.
 
-La fase 4 prepara il successivo contesto geografico; **fase 5 non avviata**. Nessuna nuova richiesta di posizione, riconoscimento automatico o coordinata acquisita. Backup manuale ancora assente: aggiornare il Galaxy senza disinstallare o cancellare i dati, conservando la chiave debug locale fuori dal repository. Nessun APK, screenshot, database, foto o chiave destinati alla pubblicazione.
+Alla chiusura della fase 4, la fase 5 non era avviata; il nuovo incarico del 2026-12-09 autorizza ora esclusivamente il contesto geografico. Backup manuale ancora assente: aggiornare il Galaxy senza disinstallare o cancellare i dati, conservando la chiave debug locale fuori dal repository. Nessun APK, screenshot, database, foto o chiave destinati alla pubblicazione.
+
+### Collaudo fisico della fase 4 comunicato dal proprietario – 2026-12-09
+
+Il proprietario comunica il superamento di **tutti e nove i controlli manuali sul Samsung Galaxy A54**, relativi a conservazione di dati/fotografie, ricerca, consultazione, aggregazioni, registrazione precompilata, filtri, rinomina ed eliminazione dei locali. Verifiche eseguite dal proprietario, distinte dagli 85 test strumentali e dalle ispezioni sintetiche dell'agente. Nessun dato, coordinata o fotografia del collaudo è stato acquisito o pubblicato. La conferma riguarda la fase 4, non le future prove geografiche della fase 5.
+
+## Fase 5 – Contesto geografico in primo piano
+
+Incremento del 2026-12-09 limitato a FUN-008/009, interruttore di FUN-022 e UX-003/005/009. Main inizialmente pulito e coincidente con origin/main al commit di fase 4 `571b9af84f231a4d28c860b84e6e7a2bcdbb59a9`. Nessun lavoro di fase 6 o restyling generale.
+
+- Acquisizione singola da provider di posizione Android disponibili, cancellabile quando l'app lascia il primo piano; attivazione automatica solo all'ingresso/ritorno visibile con riconoscimento abilitato e permesso preciso già concesso. Nessuna richiesta automatica dei permessi, nessun servizio di localizzazione, geofence, listener permanente o cronologia degli spostamenti.
+- Nuovo locale con sola denominazione oppure posizione facoltativa acquisita su richiesta, rimuovibile prima del salvataggio. Coordinate WGS84 già previste nello schema, stessa transazione dell'esperienza. Il riuso/rinomina di un locale non ne modifica le coordinate.
+- Matching Haversine locale: un candidato compatibile, più candidati con scelta manuale, nessun candidato, posizione approssimativa/imprecisa/obsoleta/indisponibile, permesso assente/negato e funzione disattivata sono stati distinti. Prossimità indicata senza affermare la presenza nel locale.
+- Home con nome del locale, ultimo consumo completo di data/bevanda/voto/foto/nota e prodotti con media/ultimo voto/conteggio nel contesto corretto. Riutilizzate proiezioni SQL e componenti della fase 4, accesso al dettaglio e registrazione suggerita sempre modificabile/rimuovibile. Ricerca e consultazione manuali conservate; candidati evidenziati anche in Locali.
+- Interruttore persistente in Impostazioni, default **spento**; disattivazione immediata e nessun nuovo rilevamento automatico. Salvataggio asincrono, errori visibili e riconoscimento sospeso senza reset dei dati. La sola acquisizione esplicita per un nuovo locale rimane facoltativamente disponibile anche con riconoscimento spento.
+
+**Dipendenza introdotta:** DataStore Preferences 1.1.7 per una sola preferenza booleana privata. Posizione tramite LocationManagerCompat già disponibile, senza SDK Google/Places, libreria di rete o mappe. Nessun aggiornamento dello stack preesistente. Tema persistente, backup e ripristino rimangono alla fase 6.
+
+File interessati: `domain/LocationRules.kt`, `data/location/`, `data/preferences/`, `ui/location/`, Application, navigazione/Home/Locali/Impostazioni, campi e stato salvabile del modulo, manifest, stringhe italiane, catalogo Gradle e test. Documenti aggiornati: README, ROADMAP, TECHNICAL, DATABASE, UI-UX, DECISIONS e checklist Galaxy. Palette, temi e icona launcher invariati.
+
+### Soglie e conservazione dei dati
+
+Parametri Alpha centralizzati in LocationPolicy: accuratezza massima 50 m, freschezza 120 s su orologio monotono, raccolta provider entro 10 s e limite complessivo 12 s. Candidato entro 40 m più accuratezza corrente (massimo 90 m per un fix utilizzabile). Posizione approssimativa o troppo imprecisa non può produrre un riconoscimento, anche se geograficamente vicina. Tutti i candidati compatibili sono mantenuti; nessuna selezione automatica del più vicino quando sono più di uno. Soglie iniziali da tarare sul Galaxy, senza trattarle come certezza di presenza.
+
+Coordinate accettate nella bozza solo con scelta esplicita, poi salvate nella transazione di creazione del locale; nessuna posizione corrente salvata come storico. Il suggerimento geografico è applicato una sola volta all'apertura della nuova esperienza: rilevamenti successivi non ne cambiano il locale. Fix e candidati vengono rimossi in background, a funzione spenta o quando scadono. La scadenza invalida senza avviare altre richieste. Se il salvataggio dell'interruttore fallisce, la sessione resta sospesa e l'errore è visibile; il valore su disco precedente può riapparire al prossimo avvio.
+
+Application ID `it.dos.doubtini`, nome `doubtini.db`, schema/snapshot/trigger 1, versione e configurazione firma debug invariati. Nessuna migrazione o fallback distruttivo. Backup automatico/trasferimento Android sempre disabilitati, anche per la nuova preferenza; niente dati permanenti di esempio o coordinate nei log. Dettagli e fonti Android in TECHNICAL.md, scelte I5 in DECISIONS.md.
+
+### Verifiche della fase 5
+
+Verifiche finali automatiche sull'AVD Medium_Phone_API_37.0 / Android 17. **50 test unitari e 107 strumentali superati, zero fallimenti/errori/saltati**. I precedenti 85 test strumentali e 40 unitari sono inclusi; nuovi 10 unitari e 22 strumentali (10 stato/cancellazioni, 7 UI, 3 persistenza, 2 piattaforma/privacy). Database, coordinate e immagini esclusivamente sintetici e isolati; il provider Android di prova non usa GPS o coordinate reali.
+
+| Verifica | Esito effettivo |
+|---|---|
+| `:app:assembleDebug` | Riuscito |
+| `:app:assembleRelease` | Riuscito, R8 incluso; APK non firmato/non pubblicato |
+| `:app:testDebugUnitTest` | 50 test, nessun fallimento/errore/saltato |
+| `:app:assembleDebugAndroidTest` | Riuscito |
+| `:app:connectedDebugAndroidTest`, suite finale | 107 test, nessun fallimento/errore/saltato; `BUILD SUCCESSFUL` |
+| `:app:lintDebug` | Zero errori, 16 avvisi |
+| Test mirati finali LocationPlatformTest | Due test superati, incluso adattatore Android con provider sintetico e annullamento |
+| APK debug con aapt2/apksigner | Package/versione invariati, certificato coincidente con la baseline locale |
+| Integrità | Nessuna modifica a schema, DAO/repository Room, trigger o regole backup; regressioni precedenti superate |
+| Ispezione visiva dell'agente | Home contestuale e associazione coordinate, screenshot sintetici dei test; nessuna prova fisica |
+
+Copertura specifica: distanze simmetriche, antimeridiano/poli/antipodi, coordinate finite e limiti WGS84, singolo candidato e locali adiacenti/omonimi distinti, raggio con accuratezza, fix null/invalidi/vecchi/futuri e timestamp mancante, posizione approssimativa, permesso assente/revocato e nessun candidato. Ingresso visibile senza richieste duplicate, cancellazione e callback tardivo, interruttore spento e mancato salvataggio, letture preferenze fallite senza reset. Scadenza anche di «nessun candidato» senza nuovi rilevamenti automatici. Persistenza del flag dopo ricreazione DataStore, coordinate dopo ricreazione della bozza/riapertura Room, cambi/rimozioni senza alterare coordinate esistenti. Home con medie/ultimo voto/conteggi del solo locale, foto/nota, dettaglio/precompilazione, cambio/rimozione e salvataggio manuale senza permessi. Lifecycle UI di stop/ritorno verificato con owner controllato. Manifest senza background/foreground-service-location/Internet; il solo servizio interno Room preesistente resta non esportato.
+
+L'adattatore Android è provato con provider sintetici dedicati, grant dei soli permessi del pacchetto di test installato e app-op mock temporaneo sull'emulatore, ripristinato a fine test. La prova verifica un fix reale attraverso le API Android, provider disabilitato, restituzione del fix impreciso entro il limite di raccolta mentre un altro provider non risponde e cancellazione. Non dimostra comportamento GPS reale/Samsung né il fallback API 24; il test della piattaforma mock richiede API 29+, ed è stato effettivamente eseguito su API 37.
+
+Comando finale, concluso in **6 minuti e 16 secondi**, dalla radice con JDK 25:
+
+```powershell
+$env:JAVA_HOME = 'C:/Program Files/Android/Android Studio/jbr'
+$env:ANDROID_SERIAL = 'emulator-5554'
+.\gradlew.bat --offline --no-configuration-cache --no-daemon --max-workers=2 '-Dorg.gradle.jvmargs=-Xmx1024m -Dfile.encoding=UTF-8' '-Pkotlin.compiler.execution.strategy=in-process' '-Pksp.incremental=false' :app:assembleDebug :app:assembleRelease :app:testDebugUnitTest :app:lintDebug :app:assembleDebugAndroidTest :app:connectedDebugAndroidTest '-Pandroid.testInstrumentationRunnerArguments.phase5Capture=true' --continue --console=plain
+```
+
+`phase5Capture` è facoltativo: acquisisce solo Home/modulo delle fixture di LocationFlowTest in `/data/local/tmp/doubtini-phase5-*.png`. Copie di review e report sotto `app/build/`, esclusi da Git, non allegati pubblicamente. Gradle/ADB usati esclusivamente con seriale dell'emulatore per installazioni e test; nessun comando sul telefono principale.
+
+Esiti intermedi conservati: prima compilazione corretta per l'overload CancellationSignal effettivamente disponibile nel Core dichiarato. Prima suite mirata: 18 test, 17 superati e un selettore semantico UI errato; mantenute le tre asserzioni statistiche e corretto il selettore dell'albero non unito. Prima suite completa: 106 test, 104 superati; due fallimenti delle fixture piattaforma (asserzione che escludeva anche il servizio Room preesistente e app-op mock non abilitato a livello UID). Corretto il test senza modificare servizi o permessi di produzione per aggirarlo, avviando la prova dell'adattatore in Activity visibile; i due test mirati successivi sono riusciti. Aggiunta poi la regressione di scadenza senza candidati: suite finale completa da 107 tutti superati, nessuna prova disabilitata o saltata.
+
+Il primo lint/release offline non poteva risolvere `datastore-preferences-jvm:1.1.7`, necessario ai controlli lint ma non ancora in cache. Ripetuto online con HTTPS verificato, senza modifiche TLS/globali; verifica finale offline riuscita. L'emulatore al boot mostrava un ANR di System UI, osservato e chiuso prima dei test; non era un crash dell'app. Rimangono avvisi di Java 25/protobuf, Criteria deprecata nel solo test mock e packaging dei simboli nativi (ora anche `libdatastore_shared_counter.so`).
+
+Lint finale: nove `GradleDependency`, due `NewerVersionAvailable`, una label Activity ridondante, un `ObsoleteLintCustomCheck` e tre `UseKtx` (due Bitmap preesistenti e suggerimento String.toUri nel nuovo collegamento alle impostazioni). Il numero include i confronti di versione disponibili dopo il download online; nessun aggiornamento generale effettuato per inseguirli. I due controlli custom Lifecycle incompatibili **non sono eseguiti**, come nelle fasi precedenti. Nessun errore lint, baseline o esclusione generale introdotta. L'annotazione MissingPermission dell'adattatore è limitata al punto protetto dai controlli runtime/revoca; non sostituisce la gestione dei permessi.
+
+Diff e file candidati controllati: sorgenti/Gradle/XML/documentazione, nessun DB, foto, APK, chiave, coordinata personale o configurazione riservata; scansione euristica senza indicatori noti di segreti. Questo controllo non è un audit assoluto. Checklist fisica predisposta, non eseguita e non dichiarata superata.
+
+### Limiti e collaudo sul campo
+
+Il Galaxy A54 è collegato durante questa attività, ma **non viene usato dal runner** e la sua installazione/dati non sono modificati o letti. Il filtro del provider connected di AGP è stato verificato nel sorgente locale: `ANDROID_SERIAL=emulator-5554` limita i dispositivi selezionati; l'output dei test identifica soltanto l'AVD. Nessuna prova fisica della fase 5 da parte dell'agente. Le prove geografiche in interni e tra locali adiacenti restano da eseguire con la [checklist Galaxy](docs/PHASE5-GALAXY-CHECKLIST.md), senza pubblicare coordinate o immagini personali.
+
+I locali già registrati **senza coordinate restano manuali**: aggiunta/correzione delle coordinate di un locale esistente è O-003, non introdotta silenziosamente in questa fase. Nessuna accuratezza originaria dei locali è memorizzata nel modello preesistente. Non verificati API 24 su dispositivo/emulatore dedicato, comportamento OEM Samsung/permessi reali sul campo, TalkBack, consumo energetico misurato e taratura delle soglie. Il provider di sistema può essere indisponibile offline/in interni; l'app conserva tutte le funzioni manuali e non richiede Internet.
+
+La fase 6 **non è avviata**. Backup manuale e recupero dopo disinstallazione non sono ancora disponibili; aggiornare le Alpha senza cancellare dati e con la chiave debug locale già in uso. Nessun APK o allegato diagnostico destinato al repository.

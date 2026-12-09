@@ -101,10 +101,11 @@ fun ProductCard(row: ProductOverview, onOpen: () -> Unit) {
 }
 
 @Composable
-fun VenueCard(row: VenueOverview, onOpen: () -> Unit) {
+fun VenueCard(row: VenueOverview, nearby: Boolean = false, onOpen: () -> Unit) {
     OutlinedCard(onClick = onOpen, modifier = Modifier.fillMaxWidth().testTag("venue_${row.venue.id}")) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(row.venue.name, style = MaterialTheme.typography.titleMedium)
+            if (nearby) Text(stringResource(R.string.geo_nearby))
             Text(stringResource(R.string.experience_count, row.statistics.experienceCount))
             Text(stringResource(R.string.venue_product_count, row.statistics.productCount))
         }

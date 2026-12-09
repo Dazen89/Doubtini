@@ -22,7 +22,7 @@ class PhotoPrivacyTest {
             PackageManager.GET_PROVIDERS or PackageManager.GET_PERMISSIONS)
         val forbidden = setOf("android.permission.CAMERA", "android.permission.READ_EXTERNAL_STORAGE",
             "android.permission.WRITE_EXTERNAL_STORAGE", "android.permission.READ_MEDIA_IMAGES",
-            "android.permission.ACCESS_FINE_LOCATION", "android.permission.INTERNET")
+            "android.permission.ACCESS_BACKGROUND_LOCATION", "android.permission.INTERNET")
         assertTrue(info.requestedPermissions.orEmpty().none { it in forbidden })
         val provider = info.providers.orEmpty().single { it.authority == "${context.packageName}.photos" }
         assertFalse(provider.exported); assertTrue(provider.grantUriPermissions)

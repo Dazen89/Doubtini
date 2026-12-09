@@ -11,6 +11,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
 class DoubtiniApplication : Application() {
+    val recognitionPreferences by lazy { it.dos.doubtini.data.preferences.RecognitionDataStore(this) }
+    val locationGateway by lazy { it.dos.doubtini.data.location.AndroidLocationGateway(this) }
     val photoStorage: PrivatePhotoStorage by lazy { PrivatePhotoStorage(this) }
     private val maintenanceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     // One database/repository per process. Opening/querying happens on Room's I/O executors.

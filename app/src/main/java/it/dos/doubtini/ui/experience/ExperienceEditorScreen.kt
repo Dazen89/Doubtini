@@ -28,6 +28,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.dos.doubtini.R
 import it.dos.doubtini.domain.ProductCategory
 import it.dos.doubtini.ui.components.ScreenContent
+import it.dos.doubtini.ui.location.*
+import it.dos.doubtini.domain.LocationPermission
 import java.util.Calendar
 import java.util.TimeZone
 
@@ -47,6 +49,7 @@ fun ExperienceEditorScreen(
     registerBack: ((() -> Unit) -> (() -> Unit)),
     onSaved: (String, Boolean) -> Unit,
     onDiscarded: (Boolean) -> Unit,
+    geolocation: GeolocationViewModel? = null,
 ) {
     val state by model.state.collectAsStateWithLifecycle()
     val draft = state.draft
@@ -103,7 +106,7 @@ fun ExperienceEditorScreen(
                     }
                     InlineIssue(EditorIssue.RATING, state.errors)
                 }
-                VenueField(state, model, enabled)
+                VenueField(state, model, enabled, geolocation)
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(R.string.consumption_label), style = MaterialTheme.typography.titleMedium)
                     OutlinedButton(onClick = { showDate = true }, enabled = enabled,
@@ -329,9 +332,11 @@ private fun ExtraField(value: String, field: DraftField, label: Int, model: Expe
 }
 
 @Composable
-private fun VenueField(state: EditorUiState, model: ExperienceEditorViewModel, enabled: Boolean) {
+private fun VenueField(state: EditorUiState, model: ExperienceEditorViewModel, enabled: Boolean,
+    geolocation: GeolocationViewModel?) {
     val draft = state.draft
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (draft.suggestedVenue) Text(stringResource(R.string.geo_suggested_venue), modifier = Modifier.testTag("suggested_venue"))
         OutlinedTextField(value = draft.venueQuery, onValueChange = { model.change(DraftField.VENUE_QUERY, it) },
             label = { Text(stringResource(R.string.venue_label)) }, singleLine = true,
             readOnly = draft.selectedVenueId != null, enabled = enabled, isError = EditorIssue.VENUE in state.errors,
@@ -353,6 +358,30 @@ private fun VenueField(state: EditorUiState, model: ExperienceEditorViewModel, e
         }
         if (draft.venueQuery.isNotEmpty()) TextButton(onClick = model::clearVenue, enabled = enabled,
             modifier = Modifier.testTag("no_venue_action")) { Text(stringResource(R.string.no_venue_action)) }
+        if (draft.createVenue && geolocation != null) {
+            val geo by geolocation.state.collectAsStateWithLifecycle()
+            val capture = {
+                geolocation.capture(draft.ownerId) { fix -> model.setVenueCoordinates(fix.latitude, fix.longitude) }
+            }
+            val requestPermission = rememberLocationPermissionRequest { capture() }
+            DisposableEffect(geolocation, draft.ownerId) { onDispose { geolocation.cancelCapture(draft.ownerId) } }
+            Text(stringResource(R.string.geo_capture_explanation))
+            if (draft.venueLatitude != null) {
+                Text(stringResource(R.string.geo_coordinates_attached), modifier = Modifier.testTag("venue_coordinates_attached"))
+                TextButton(onClick = model::removeVenueCoordinates, enabled = enabled,
+                    modifier = Modifier.testTag("remove_venue_coordinates")) { Text(stringResource(R.string.geo_remove_coordinates)) }
+            } else {
+                val busy = geo.captureOwner == draft.ownerId && geo.captureStatus == it.dos.doubtini.domain.GeoStatus.CHECKING
+                OutlinedButton(onClick = {
+                    if (geolocation.permission() == LocationPermission.NONE) requestPermission() else capture()
+                }, enabled = enabled && !busy, modifier = Modifier.testTag("capture_venue_coordinates")) {
+                    Text(stringResource(R.string.geo_capture_coordinates))
+                }
+                if (geo.captureOwner == draft.ownerId) geo.captureStatus?.let { Text(stringResource(it.messageResource())) }
+                if (geo.captureOwner == draft.ownerId && geo.captureStatus in setOf(
+                        it.dos.doubtini.domain.GeoStatus.DENIED, it.dos.doubtini.domain.GeoStatus.APPROXIMATE)) AndroidPermissionSettings()
+            }
+        }
     }
 }
 

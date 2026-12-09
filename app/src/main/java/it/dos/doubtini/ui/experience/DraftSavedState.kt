@@ -19,6 +19,9 @@ internal fun ExperienceDraft.toBundle() = Bundle().apply {
     putString("productNotes", productNotes)
     putString("venueQuery", venueQuery)
     putString("selectedVenueId", selectedVenueId)
+    venueLatitude?.let { putDouble("venueLatitude", it) }
+    venueLongitude?.let { putDouble("venueLongitude", it) }
+    putBoolean("suggestedVenue", suggestedVenue)
     putString("price", price)
     putString("notes", notes)
     putString("stagedPhotoName", stagedPhotoName)
@@ -49,6 +52,9 @@ internal fun draftFromBundle(bundle: Bundle) = ExperienceDraft(
     productNotes = bundle.getString("productNotes").orEmpty(),
     venueQuery = bundle.getString("venueQuery").orEmpty(),
     selectedVenueId = bundle.getString("selectedVenueId"),
+    venueLatitude = if (bundle.containsKey("venueLatitude")) bundle.getDouble("venueLatitude") else null,
+    venueLongitude = if (bundle.containsKey("venueLongitude")) bundle.getDouble("venueLongitude") else null,
+    suggestedVenue = bundle.getBoolean("suggestedVenue"),
     price = bundle.getString("price").orEmpty(),
     notes = bundle.getString("notes").orEmpty(),
     stagedPhotoName = bundle.getString("stagedPhotoName"),

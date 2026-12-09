@@ -139,3 +139,9 @@ Una anagrafica priva di esperienze resta nello snapshot, senza riga statistica a
 Rinomina di prodotto/locale: UPDATE dei soli nome e modifica, validazione non vuota, confronto versione attesa e incremento monotono del timestamp. Nessun aggiornamento degli altri attributi del prodotto o delle coordinate del locale. ID/creazione, riferimenti e record delle esperienze sono invariati.
 
 L'eliminazione locale da interfaccia include versione attesa e conteggio confermato, controllati nella stessa transazione che esegue DELETE/CASCADE. Un cambiamento intervenuto prima del commit rifiuta l'operazione e richiede nuova conferma; il repository conserva tutti i prodotti e i contesti diversi. La pulizia post-commit usa tutti i riferimenti foto attuali, preserva copie ancora usate e restituisce lo stato di manutenzione pendente. Nessuna migrazione distruttiva, sostituzione di tabelle, seed o modifica ai divieti di eliminazione prodotto.
+
+## Incremento fase 5 – 2026-12-09
+
+Schema/snapshot/trigger **1** e nome `doubtini.db` invariati: i campi WGS84 nullable di Venue erano già presenti. Un nuovo locale può ricevere la coppia di coordinate da un fix valido, con scelta esplicita dell'utente; salvataggio insieme all'esperienza tramite la transazione già esistente. Coordinate assenti non impediscono la registrazione. Rinomina e riutilizzo di locale esistente mantengono le coordinate, anche null; nessuna API di aggiornamento automatico aggiunta. Si applicano validazione e vincoli precedenti (coppia completa, finita e nei range).
+
+Posizione corrente e candidati restano volatili, senza nuova tabella o cronologia. La sola preferenza di riconoscimento risiede in DataStore, separata dai dati di consumo e sempre esclusa dal backup automatico Android. Matching locale e Home riusano anagrafiche e statistiche esistenti, preservando null, UUID e ordinamenti temporali. Nessuna migrazione necessaria o distruttiva.

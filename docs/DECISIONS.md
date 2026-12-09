@@ -57,7 +57,7 @@ Non tutte sono state discusse individualmente; sono dichiarate qui affinché il 
 | ID | Questione | Indicazione |
 |---|---|---|
 | O-001 | min/target/compile SDK, Gradle e versioni librerie | Ispezionare progetto esistente e compatibilità. |
-| O-002 | Provider posizione, raggio, accuratezza, freschezza, timeout | Definire e verificare su dispositivo, inclusi locali adiacenti. |
+| O-002 | Provider posizione, raggio, accuratezza, freschezza, timeout | Prima implementazione I5; soglie Alpha da verificare/tarare su Galaxy A54, inclusi locali adiacenti. |
 | O-003 | Correzione/riacquisizione delle coordinate di un locale già registrato | Definire prima di esporre questa azione; non modificarle silenziosamente. |
 | O-004 | Risoluzione, formato, compressione foto e gestione EXIF | Testare leggibilità delle etichette e uso memoria. |
 | O-005 | Contratto JSON esatto, limiti import, checksum e versione formato | Definire prima della fase backup; garantire compatibilità e recupero. |
@@ -115,3 +115,14 @@ Il proprietario comunica collaudo riuscito della fase 3 sul Galaxy A54 (nuovo/ri
 - I4-004: rinomina transazionale limitata al nome con versione attesa e timestamp monotono. Conferma eliminazione locale legata a versione e conteggio: cambiamenti richiedono conferma aggiornata. Cascade e foto riutilizzano il protocollo sicuro di fase 3, con segnalazione della pulizia pendente; prodotti sempre conservati.
 - I4-005: anteprime private entro 320 px, cache LRU 8 MiB più immagini visibili, decodifica I/O e icona accessibile se assenti/illeggibili. Nessuna libreria aggiuntiva; vettori di categoria locali e icona launcher conservata. Messaggi con spazio misurato per non coprire azioni durante la consultazione rapida.
 - I4-006: dopo rinomina, modulo e dettaglio esperienza aggiornano i nomi delle anagrafiche mantenendo le associazioni e gli altri campi. Un dettaglio rimosso dalla cascade svuota i dati non più esistenti; un errore di lettura consente ritorno e nuovo tentativo, senza cancellare dati. I test e le immagini di review sono esclusivamente sintetici; prove fisiche della fase 4 da distinguere dal collaudo di fase 3 comunicato dal proprietario.
+
+## Indicazioni operative e scelte della fase 5 – 2026-12-09
+
+Il proprietario comunica tutti e nove i controlli manuali della fase 4 superati sul Galaxy A54, negli ambiti di conservazione dati/foto, ricerca/consultazione/aggregazioni, registrazione precompilata, filtri, rinomina e cancellazione locali. Attribuzione al proprietario; nessun dato del telefono acquisito. Il nuovo incarico autorizza solo la fase 5 e la sua pubblicazione dopo verifica; non la fase 6 né un restyling.
+
+- I5-001: LocationManager/LocationManagerCompat già disponibili, nessun SDK di posizione o servizio remoto aggiunto. Richieste singole limitate nel tempo, attive solo durante visibilità dell'app; cancellazione in ON_STOP e nessun timer che riacquisisca automaticamente.
+- I5-002: parametri Alpha in LocationPolicy: raggio base 40 m più accuratezza corrente, accuratezza ≤ 50 m, età ≤ 120 s su orologio monotono, limite complessivo 12 s. Candidati compatibili, mai certezza di presenza; tutti quelli entro la soglia restano candidati, nessuna scelta automatica in caso di ambiguità. Taratura fisica ancora necessaria (O-002).
+- I5-003: riconoscimento inizialmente disattivato; sola nuova preferenza persistente con DataStore Preferences 1.1.7. Permessi FINE+COARSE contestuali su azione esplicita, nessun prompt automatico dopo rifiuto. Posizione approssimativa non sufficiente per distinguere locali; alternativa manuale sempre presente. Errori delle preferenze sospendono i sensori e non resettano i file.
+- I5-004: coordinate facoltative solo su richiesta per un nuovo locale, nella stessa transazione dell'esperienza. Nessun aggiornamento automatico né azione di correzione di coordinate esistenti; O-003 resta aperto. Le coordinate accettate appartengono alla bozza finché non salvata/scartata, senza cronologia di spostamenti.
+- I5-005: Home contestuale usa componenti e aggregazioni di fase 4, senza nuove formule di rating. Suggerimento applicato una sola volta alla nuova bozza, modificabile/rimuovibile e incapace di sovrascrivere scelte esplicite; nessuna creazione automatica di record. Ricerca e consultazione manuali mantenute.
+- I5-006: ID app, nome/schema DB, firma debug, backup disabilitato, temi e icona launcher invariati. Nessun tema persistente o backup di fase 6. Prove automatiche sull'emulatore con fixture/provider sintetici; telefono principale escluso dal runner, checklist separata per il collaudo geografico sul campo.

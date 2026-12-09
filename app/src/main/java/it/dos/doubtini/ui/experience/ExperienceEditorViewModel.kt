@@ -42,6 +42,7 @@ class ExperienceEditorViewModel(
     val editingId: String? = null,
     private val initialProductId: String? = null,
     private val initialVenueId: String? = null,
+    private val initialVenueSuggested: Boolean = false,
 ) : ViewModel() {
     private val restored = savedState.get<Bundle>("draft")?.let(::draftFromBundle)
     private val initial = restored ?: ExperienceDraft().let {
@@ -101,7 +102,8 @@ class ExperienceEditorViewModel(
                     val venue = initialVenueId?.let { repository.getVenue(it) ?: throw NoSuchElementException() }
                     replaceDraft(_state.value.draft.copy(selectedProductId = product?.id,
                         productQuery = product?.name.orEmpty(), category = product?.category,
-                        selectedVenueId = venue?.id, venueQuery = venue?.name.orEmpty()))
+                        selectedVenueId = venue?.id, venueQuery = venue?.name.orEmpty(),
+                        suggestedVenue = venue != null && initialVenueSuggested))
                 }
                 savedState["initialized"] = true
                 restoreCapture()
@@ -168,10 +170,21 @@ class ExperienceEditorViewModel(
     }
     fun chooseCategory(category: ProductCategory) = edit { it.copy(category = category) }
     fun chooseVenue(venue: Venue) = edit {
-        it.copy(selectedVenueId = venue.id, venueQuery = venue.name, createVenue = false)
+        it.copy(selectedVenueId = venue.id, venueQuery = venue.name, createVenue = false,
+            venueLatitude = null, venueLongitude = null, suggestedVenue = false)
     }
-    fun createVenue() = edit { it.copy(selectedVenueId = null, createVenue = true) }
-    fun clearVenue() = edit { it.copy(selectedVenueId = null, createVenue = false, venueQuery = "") }
+    fun createVenue() = edit { it.copy(selectedVenueId = null, createVenue = true,
+        venueLatitude = null, venueLongitude = null, suggestedVenue = false) }
+    fun clearVenue() = edit { it.copy(selectedVenueId = null, createVenue = false, venueQuery = "",
+        venueLatitude = null, venueLongitude = null, suggestedVenue = false) }
+    fun setVenueCoordinates(latitude: Double, longitude: Double) {
+        val state = _state.value
+        if (!state.draft.createVenue || state.draft.selectedVenueId != null || state.saving || state.savedId != null) return
+        require(LocationRules.validCoordinates(latitude, longitude))
+        replaceDraft(state.draft.copy(venueLatitude = latitude, venueLongitude = longitude, dirty = true))
+        _state.update { it.copy(errors = emptySet(), issue = null) }
+    }
+    fun removeVenueCoordinates() = edit { it.copy(venueLatitude = null, venueLongitude = null) }
     fun chooseRating(rating: Int) = edit { it.copy(rating = rating) }
     fun chooseConsumedAt(value: Long) = edit { it.copy(consumedAt = value) }
     fun toggleExtra() { replaceDraft(_state.value.draft.let { it.copy(extraExpanded = !it.extraExpanded) }) }

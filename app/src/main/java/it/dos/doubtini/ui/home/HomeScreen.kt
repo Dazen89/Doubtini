@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -11,11 +12,16 @@ import androidx.compose.ui.unit.dp
 import it.dos.doubtini.R
 import it.dos.doubtini.ui.browse.*
 import it.dos.doubtini.ui.components.EmptyState
+import it.dos.doubtini.ui.location.*
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @Composable
 fun HomeScreen(state: BrowseState, model: BrowseViewModel,
     onOpenProducts: () -> Unit, onOpenVenues: () -> Unit, onOpenDiary: () -> Unit,
-    onProduct: (String) -> Unit, onVenue: (String) -> Unit, onExperience: (String) -> Unit) {
+    onProduct: (String) -> Unit, onVenue: (String) -> Unit, onExperience: (String) -> Unit,
+    geolocation: GeolocationViewModel, onPermission: () -> Unit, onSettings: () -> Unit,
+    onNewAtVenue: (String) -> Unit) {
+    val geo by geolocation.state.collectAsStateWithLifecycle()
     val searching = state.criteria.homeQuery.isNotBlank()
     BrowseList("home_list") {
         item {
@@ -32,6 +38,7 @@ fun HomeScreen(state: BrowseState, model: BrowseViewModel,
                 }
             }
         }
+        if (!searching && geo.enabled == true) contextualHome(state, model, geo, geolocation, onPermission, onSettings, onVenue, onExperience, onNewAtVenue)
         if (searching) {
             if (state.homeProducts.isEmpty() && state.homeVenues.isEmpty()) item {
                 NoResults { model.change { it.copy(homeQuery = "") } }
@@ -60,5 +67,6 @@ fun HomeScreen(state: BrowseState, model: BrowseViewModel,
                 OutlinedButton(onClick = onOpenVenues, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.explore_venues)) }
             }
         }
+        if (!searching && geo.enabled != true) contextualHome(state, model, geo, geolocation, onPermission, onSettings, onVenue, onExperience, onNewAtVenue)
     }
 }
