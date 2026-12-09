@@ -25,6 +25,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import it.dos.doubtini.ui.components.*
 import it.dos.doubtini.R
 import it.dos.doubtini.domain.ProductCategory
 import it.dos.doubtini.ui.components.ScreenContent
@@ -77,7 +78,7 @@ fun ExperienceEditorScreen(
     }
     Column(Modifier.fillMaxSize().imePadding().testTag("experience_editor")) {
         Box(Modifier.weight(1f)) {
-            ScreenContent(reserveActionSpace = false) {
+            ScreenContent() {
                 if (state.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
                 state.issue?.let { issue ->
                     Text(stringResource(issue.messageResource()), color = MaterialTheme.colorScheme.error)
@@ -85,18 +86,20 @@ fun ExperienceEditorScreen(
                         Text(stringResource(R.string.retry_action))
                     }
                 }
-                ProductFields(state, model, enabled)
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(stringResource(R.string.rating_label), style = MaterialTheme.typography.titleMedium)
+                FormSection(stringResource(R.string.editor_product_section)) { ProductFields(state, model, enabled) }
+                FormSection(stringResource(R.string.rating_label)) {
+                    RatingStars(draft.rating?.div(2.0), starSize = 32.dp)
+                    Text(draft.rating?.let { stringResource(R.string.rating_display, formatRating(it)) }
+                        ?: stringResource(R.string.rating_unselected), style = MaterialTheme.typography.bodyMedium)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         (2..10).forEach { value ->
                             val description = stringResource(R.string.rating_choice, formatRating(value))
-                            FilterChip(
+                            AmberChip(
                                 selected = draft.rating == value,
                                 onClick = { model.chooseRating(value) },
                                 enabled = enabled,
                                 label = { Text(formatRating(value)) },
-                                modifier = Modifier.testTag("rating_$value").semantics { contentDescription = description },
+                                modifier = Modifier.heightIn(min = 48.dp).testTag("rating_$value").semantics { contentDescription = description },
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = MaterialTheme.colorScheme.tertiaryContainer,
                                     selectedLabelColor = MaterialTheme.colorScheme.onTertiaryContainer,
@@ -106,14 +109,13 @@ fun ExperienceEditorScreen(
                     }
                     InlineIssue(EditorIssue.RATING, state.errors)
                 }
-                VenueField(state, model, enabled, geolocation)
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(stringResource(R.string.consumption_label), style = MaterialTheme.typography.titleMedium)
-                    OutlinedButton(onClick = { showDate = true }, enabled = enabled,
+                FormSection(stringResource(R.string.editor_context_section)) { VenueField(state, model, enabled, geolocation) }
+                FormSection(stringResource(R.string.consumption_label)) {
+                    QuietButton(onClick = { showDate = true }, enabled = enabled,
                         modifier = Modifier.fillMaxWidth().testTag("consumption_date")) {
                         Text(stringResource(R.string.consumption_date, formatDate(draft.consumedAt)))
                     }
-                    OutlinedButton(onClick = { showTime = true }, enabled = enabled,
+                    QuietButton(onClick = { showTime = true }, enabled = enabled,
                         modifier = Modifier.fillMaxWidth().testTag("consumption_time")) {
                         Text(stringResource(R.string.consumption_time, formatTime(draft.consumedAt)))
                     }
@@ -131,8 +133,9 @@ fun ExperienceEditorScreen(
                     label = { Text(stringResource(R.string.notes_label)) }, minLines = 2,
                     enabled = enabled, modifier = Modifier.fillMaxWidth().testTag("notes_input"),
                 )
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(stringResource(R.string.photo_label), style = MaterialTheme.typography.titleMedium)
+                FormSection(stringResource(R.string.photo_label)) {
+                    if (state.preview == null && !state.photoBusy) Text(stringResource(R.string.photo_empty_hint),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
                     state.preview?.let {
                         Image(it.asImageBitmap(), stringResource(R.string.photo_preview),
                             Modifier.fillMaxWidth().heightIn(max = 300.dp).testTag("photo_preview"),
@@ -151,7 +154,7 @@ fun ExperienceEditorScreen(
                         color = MaterialTheme.colorScheme.error)
                     InlineIssue(EditorIssue.PHOTO, state.errors)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        OutlinedButton(
+                        QuietButton(
                             enabled = enabled,
                             onClick = {
                                 try { gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
@@ -159,7 +162,7 @@ fun ExperienceEditorScreen(
                             },
                             modifier = Modifier.testTag("photo_gallery"),
                         ) { Text(stringResource(R.string.photo_gallery)) }
-                        OutlinedButton(onClick = model::prepareCamera, enabled = enabled,
+                        QuietButton(onClick = model::prepareCamera, enabled = enabled,
                             modifier = Modifier.testTag("photo_camera")) {
                             Text(stringResource(R.string.photo_camera))
                         }
@@ -185,7 +188,7 @@ fun ExperienceEditorScreen(
                         modifier = Modifier.heightIn(min = 48.dp).testTag("cancel_form")) {
                         Text(stringResource(R.string.cancel_form))
                     }
-                    Button(onClick = model::save, enabled = enabled,
+                    AmberButton(onClick = model::save, enabled = enabled,
                         modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("save_experience")) {
                         Text(stringResource(if (state.saving) R.string.saving_experience
                             else if (model.editingId == null) R.string.save_experience else R.string.save_changes))
@@ -270,10 +273,10 @@ private fun ProductFields(state: EditorUiState, model: ExperienceEditorViewModel
             Text(stringResource(R.string.category_label), style = MaterialTheme.typography.titleMedium)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ProductCategory.entries.forEach { category ->
-                    FilterChip(
+                    AmberChip(
                         selected = draft.category == category, onClick = { model.chooseCategory(category) },
                         enabled = enabled, label = { Text(stringResource(category.labelResource())) },
-                        modifier = Modifier.testTag("category_${category.name}"),
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("category_${category.name}"),
                     )
                 }
             }
@@ -308,7 +311,7 @@ private fun ProductFields(state: EditorUiState, model: ExperienceEditorViewModel
         } else if (draft.productQuery.isNotBlank()) {
             val matches = ExperienceFormRules.productSuggestions(draft.productQuery, state.products)
             matches.take(8).forEach { product ->
-                OutlinedButton(onClick = { model.chooseProduct(product) }, enabled = enabled,
+                QuietButton(onClick = { model.chooseProduct(product) }, enabled = enabled,
                     modifier = Modifier.fillMaxWidth().testTag("product_suggestion_${product.id}")) {
                     Column(Modifier.fillMaxWidth()) {
                         Text(product.name)
@@ -348,7 +351,7 @@ private fun VenueField(state: EditorUiState, model: ExperienceEditorViewModel, e
         else if (draft.venueQuery.isNotBlank()) {
             val matches = ExperienceFormRules.venueSuggestions(draft.venueQuery, state.venues)
             matches.take(8).forEach { venue ->
-                OutlinedButton(onClick = { model.chooseVenue(venue) }, enabled = enabled,
+                QuietButton(onClick = { model.chooseVenue(venue) }, enabled = enabled,
                     modifier = Modifier.fillMaxWidth().testTag("venue_suggestion_${venue.id}")) { Text(venue.name) }
             }
             if (matches.size > 8) Text(stringResource(R.string.show_more_matches))
@@ -372,7 +375,7 @@ private fun VenueField(state: EditorUiState, model: ExperienceEditorViewModel, e
                     modifier = Modifier.testTag("remove_venue_coordinates")) { Text(stringResource(R.string.geo_remove_coordinates)) }
             } else {
                 val busy = geo.captureOwner == draft.ownerId && geo.captureStatus == it.dos.doubtini.domain.GeoStatus.CHECKING
-                OutlinedButton(onClick = {
+                QuietButton(onClick = {
                     if (geolocation.permission() == LocationPermission.NONE) requestPermission() else capture()
                 }, enabled = enabled && !busy, modifier = Modifier.testTag("capture_venue_coordinates")) {
                     Text(stringResource(R.string.geo_capture_coordinates))

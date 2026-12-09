@@ -1,6 +1,6 @@
 # Doubtini – Architettura tecnica
 
-Revisione 1.1 – 2026-12-04
+Revisione 1.2 – 2026-12-09 (fase 5.1)
 
 ## Repository pubblico e igiene Git
 
@@ -192,3 +192,13 @@ Test unitari per aggregazioni, validazione, ricerca e matching posizione; test R
 ### Chiusura della fase 0 e problema ambientale HTTPS
 
 Fase 0 completata: il proprietario ha comunicato `BUILD SUCCESSFUL` per `.\gradlew.bat --no-configuration-cache connectedDebugAndroidTest` e il corretto avvio manuale dell'app sull'emulatore tramite Android Studio. La scansione HTTPS di Avast Antivirus presentava un certificato non accettato dalla JVM Gradle, bloccando inizialmente il download del runner UTP; la disattivazione temporanea di questa scansione ha consentito la verifica. L'intervento è rimasto locale: nessuna configurazione SSL/TLS, certificato o truststore è stato aggiunto o modificato nel repository, e la configuration cache non è stata disabilitata nei file del progetto. Dettagli, risultati iniziali e attribuzione delle verifiche sono nel [README](../README.md). La successiva fase 1 è descritta nella sezione dedicata sopra; verifiche aggiornate nel README.
+
+## Fase 5.1 – Sistema visivo nativo
+
+Nessuna nuova dipendenza Gradle o modifica a Room/schema 1, DAO, repository dati, storage foto, application ID, nome DB, firma, permessi o regole backup. `ui/theme/` definisce palette completa, tre temi, Shapes e Typography; `ui/components/DesignSystem.kt` centralizza pulsanti, ricerca, spazi, logo, stelle e sezioni. TTF statici locali e VectorDrawable: nessun rendering web, immagine del mockup o caricamento remoto. Provenienza/licenze/hash in ASSET-NOTICES.
+
+BrowseViewModel ricava in un solo passaggio sul catalogo già ordinato, fuori dal main thread, una mappa prodotto → foto dell'ultima esperienza con foto. Nessuna query per riga né modifica delle aggregazioni: cache thumbnail LRU 8 MiB e I/O esistenti riusati. Se la copia non è leggibile si mostra l'icona con descrizione accessibile. La fotografia completa dell'esperienza continua a usare Fit; le anteprime delle liste usano Crop.
+
+RatingStars disegna cinque tracciati e riempie la frazione del valore reale, comprese mezze stelle e medie frazionarie. Non arrotonda, calcola o modifica le aggregazioni; il valore numerico italiano resta accessibile e distinto fra media/ultimo voto/conteggio. Il selettore conserva i nove valori interi raddoppiati, senza valutazione iniziale. Nuova esperienza viene collocata nel bottomBar misurato sopra i quattro tab, senza FAB sovrapposto. Navigazione e stato non cambiano.
+
+Icone: vettore legacy da API 24, adaptive da 26, monochrome da 33, simbolo nel cerchio sicuro centrale. Logo orizzontale/completo nei due temi; nessuna libreria SVG a runtime. Nessun cambiamento alle soglie di riconoscimento, al suo opt-in o alla persistenza del tema rinviata alla fase 6.

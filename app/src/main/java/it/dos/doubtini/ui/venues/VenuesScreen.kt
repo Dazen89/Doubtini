@@ -11,6 +11,7 @@ import androidx.compose.ui.unit.dp
 import it.dos.doubtini.R
 import it.dos.doubtini.ui.browse.*
 import it.dos.doubtini.ui.components.EmptyState
+import it.dos.doubtini.ui.components.*
 
 @Composable
 fun VenuesScreen(state: BrowseState, model: BrowseViewModel, onOpen: (String) -> Unit,
@@ -18,10 +19,10 @@ fun VenuesScreen(state: BrowseState, model: BrowseViewModel, onOpen: (String) ->
     BrowseList("venues_list") {
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.venues_description))
-                OutlinedTextField(state.criteria.venueQuery,
+                Text(stringResource(R.string.venues_description), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                SearchField(state.criteria.venueQuery,
                     onValueChange = { value -> model.change { it.copy(venueQuery = value) } },
-                    label = { Text(stringResource(R.string.search_venues)) }, singleLine = true,
+                    label = stringResource(R.string.search_venues),
                     modifier = Modifier.fillMaxWidth().testTag("venue_search"))
             }
         }

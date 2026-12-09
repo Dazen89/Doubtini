@@ -38,12 +38,12 @@ class ThemeTest {
 
     @Test
     fun automaticThemeUsesApprovedLightPalette() = assertSystemPalette(
-        Configuration.UI_MODE_NIGHT_NO, Color(0xFF763E54), Color(0xFFFAF6F8),
+        Configuration.UI_MODE_NIGHT_NO, Color(0xFF89531B), Color(0xFFFAF5ED),
     )
 
     @Test
     fun automaticThemeUsesApprovedDarkPalette() = assertSystemPalette(
-        Configuration.UI_MODE_NIGHT_YES, Color(0xFFD8B1CA), Color(0xFF17151B),
+        Configuration.UI_MODE_NIGHT_YES, Color(0xFFD5A05B), Color(0xFF121212),
     )
 
     @Test

@@ -2,9 +2,12 @@ package it.dos.doubtini.ui.browse
 
 import android.graphics.Bitmap
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -22,33 +25,51 @@ import androidx.compose.ui.unit.dp
 import it.dos.doubtini.R
 import it.dos.doubtini.domain.*
 import it.dos.doubtini.ui.components.EmptyState
+import it.dos.doubtini.ui.components.*
 import it.dos.doubtini.ui.experience.*
 import java.util.Locale
 
 fun formatAverage(value: Double) = String.format(Locale.ITALIAN, "%.1f", value)
 
 @Composable
-fun BrowseList(tag: String, reserveActionSpace: Boolean = true, content: LazyListScope.() -> Unit) {
+fun BrowseList(tag: String, content: LazyListScope.() -> Unit) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         LazyColumn(Modifier.widthIn(max = 640.dp).fillMaxSize().testTag(tag),
-            contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 16.dp,
-                bottom = if (reserveActionSpace) 112.dp else 32.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp), content = content)
+            contentPadding = PaddingValues(start = Space.medium, end = Space.medium, top = Space.medium, bottom = Space.large),
+            verticalArrangement = Arrangement.spacedBy(12.dp), content = content)
     }
 }
 
 @Composable fun SectionHeading(text: String) {
-    Text(text, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+    Row(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(text, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f).semantics { heading() })
+        Box(Modifier.size(24.dp, 1.dp).background(MaterialTheme.colorScheme.primary))
+    }
 }
 
 data class MenuChoice<T>(val key: String, val label: String, val value: T)
+
+@Composable
+fun CategoryChips(category: ProductCategory?, onSelect: (ProductCategory?) -> Unit) {
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("category_chips")) {
+        item { AmberChip(selected = category == null, onClick = { onSelect(null) },
+            label = { Text(stringResource(R.string.all_categories)) },
+            modifier = Modifier.heightIn(min = 48.dp).testTag("category_chip_ALL")) }
+        items(ProductCategory.entries) { item ->
+            AmberChip(selected = category == item, onClick = { onSelect(item) },
+                label = { Text(stringResource(item.labelResource())) },
+                modifier = Modifier.heightIn(min = 48.dp).testTag("category_chip_${item.name}"))
+        }
+    }
+}
 
 @Composable
 fun <T> ChoiceMenu(label: String, selectedLabel: String, choices: List<MenuChoice<T>>,
     tag: String, enabled: Boolean = true, onSelect: (T) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
     Box {
-        OutlinedButton(onClick = { expanded = true }, enabled = enabled,
+        QuietButton(onClick = { expanded = true }, enabled = enabled,
             modifier = Modifier.fillMaxWidth().testTag(tag)) { Text("$label: $selectedLabel") }
         DropdownMenu(expanded, onDismissRequest = { expanded = false }, modifier = Modifier.heightIn(max = 360.dp)) {
             choices.forEach { choice ->
@@ -75,14 +96,18 @@ fun RatingSummary(statistics: RatingStatistics, tag: String, context: Boolean = 
         val average = statistics.averageRating
         if (average == null) Text(stringResource(R.string.no_experiences))
         else {
+            RatingStars(average)
             Text(stringResource(if (context) R.string.context_average else R.string.average_display, formatAverage(average)),
-                color = MaterialTheme.colorScheme.tertiary, modifier = Modifier.testTag("${tag}_average"))
+                color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.testTag("${tag}_average"))
             statistics.latestRating?.let {
                 Text(stringResource(if (context) R.string.context_latest else R.string.latest_display, formatAverage(it)),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.testTag("${tag}_latest"))
             }
         }
-        Text(stringResource(R.string.experience_count, statistics.experienceCount), modifier = Modifier.testTag("${tag}_count"))
+        Text(stringResource(R.string.experience_count, statistics.experienceCount), style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("${tag}_count"))
     }
 }
 
@@ -90,24 +115,36 @@ fun ProductContextStatistics.toRatings() = RatingStatistics(experienceCount, ave
     latestExperienceId, latestRating, latestConsumedAt)
 
 @Composable
-fun ProductCard(row: ProductOverview, onOpen: () -> Unit) {
-    OutlinedCard(onClick = onOpen, modifier = Modifier.fillMaxWidth().testTag("product_${row.product.id}")) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+fun ProductCard(row: ProductOverview, photo: String? = null, model: BrowseViewModel? = null, onOpen: () -> Unit) {
+    Card(onClick = onOpen, modifier = Modifier.fillMaxWidth().testTag("product_${row.product.id}"),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+        Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            DrinkThumbnail(photo, row.product.category, model)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(row.product.name, style = MaterialTheme.typography.titleMedium)
-            Text(listOfNotNull(stringResource(row.product.category.labelResource()), row.product.producer).joinToString(" · "))
+            Text(listOfNotNull(stringResource(row.product.category.labelResource()), row.product.producer).joinToString(" · "),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             RatingSummary(row.statistics, "product_${row.product.id}_statistics")
+            }
         }
     }
 }
 
 @Composable
 fun VenueCard(row: VenueOverview, nearby: Boolean = false, onOpen: () -> Unit) {
-    OutlinedCard(onClick = onOpen, modifier = Modifier.fillMaxWidth().testTag("venue_${row.venue.id}")) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Card(onClick = onOpen, modifier = Modifier.fillMaxWidth().testTag("venue_${row.venue.id}"),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+        Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.primaryContainer) {
+                Icon(painterResource(R.drawable.ic_venues), null, Modifier.padding(14.dp).size(28.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(row.venue.name, style = MaterialTheme.typography.titleMedium)
-            if (nearby) Text(stringResource(R.string.geo_nearby))
-            Text(stringResource(R.string.experience_count, row.statistics.experienceCount))
-            Text(stringResource(R.string.venue_product_count, row.statistics.productCount))
+            if (nearby) Text(stringResource(R.string.geo_nearby), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
+            Text(stringResource(R.string.experience_count, row.statistics.experienceCount), style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(R.string.venue_product_count, row.statistics.productCount), style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
     }
 }
@@ -115,35 +152,41 @@ fun VenueCard(row: VenueOverview, nearby: Boolean = false, onOpen: () -> Unit) {
 private data class ThumbnailState(val loading: Boolean = true, val bitmap: Bitmap? = null)
 
 @Composable
-fun ExperienceCard(row: ExperienceEntry, model: BrowseViewModel, onOpen: () -> Unit) {
-    OutlinedCard(onClick = onOpen, modifier = Modifier.fillMaxWidth().testTag("diary_entry_${row.experience.id}")) {
+fun DrinkThumbnail(name: String?, category: ProductCategory, model: BrowseViewModel?, modifier: Modifier = Modifier.size(64.dp),
+    contentScale: ContentScale = ContentScale.Crop) {
+    val thumbnail by produceState(ThumbnailState(loading = name != null), name, model) {
+        value = ThumbnailState(loading = false, bitmap = if (name != null) model?.thumbnail(name) else null)
+    }
+    Box(modifier.clip(MaterialTheme.shapes.small).background(MaterialTheme.colorScheme.surfaceContainerHighest), contentAlignment = Alignment.Center) {
+        when {
+            thumbnail.loading -> CircularProgressIndicator(Modifier.size(24.dp))
+            thumbnail.bitmap != null -> Image(thumbnail.bitmap!!.asImageBitmap(), stringResource(R.string.photo_thumbnail),
+                Modifier.fillMaxSize(), contentScale = contentScale)
+            else -> Icon(painterResource(categoryIcon(category)),
+                stringResource(if (name != null) R.string.photo_thumbnail_unavailable else category.labelResource()),
+                Modifier.size(28.dp), tint = MaterialTheme.colorScheme.primary)
+        }
+    }
+}
+
+@Composable
+fun ExperienceCard(row: ExperienceEntry, model: BrowseViewModel, hero: Boolean = false, onOpen: () -> Unit) {
+    Card(onClick = onOpen, modifier = Modifier.fillMaxWidth().testTag("diary_entry_${row.experience.id}"),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
         Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             val name = row.experience.photoPath
-            if (name != null) {
-                val thumbnail by produceState(ThumbnailState(), name, model) {
-                    value = ThumbnailState(loading = false, bitmap = model.thumbnail(name))
-                }
-                Box(Modifier.size(80.dp), contentAlignment = Alignment.Center) {
-                    when {
-                        thumbnail.loading -> CircularProgressIndicator(Modifier.size(24.dp))
-                        thumbnail.bitmap != null -> Image(thumbnail.bitmap!!.asImageBitmap(),
-                            stringResource(R.string.photo_thumbnail), Modifier.fillMaxSize().clip(RoundedCornerShape(8.dp)),
-                            contentScale = ContentScale.Crop)
-                        else -> Icon(painterResource(categoryIcon(row.product.category)),
-                            stringResource(R.string.photo_thumbnail_unavailable), Modifier.size(32.dp))
-                    }
-                }
-            } else Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
-                Icon(painterResource(categoryIcon(row.product.category)), stringResource(row.product.category.labelResource()))
-            }
+            DrinkThumbnail(name, row.product.category, model, Modifier.width(if (hero) 104.dp else 64.dp).height(if (hero) 152.dp else 80.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(row.product.name, style = MaterialTheme.typography.titleMedium)
-                Text(row.venue?.name ?: stringResource(R.string.no_venue))
-                Text(formatConsumption(row.experience.consumedAt))
+                Text(row.product.name, style = if (hero) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium)
+                Text(row.venue?.name ?: stringResource(R.string.no_venue), style = MaterialTheme.typography.bodyMedium)
+                Text(formatConsumption(row.experience.consumedAt), style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                RatingStars(row.experience.rating / 2.0)
                 Text(stringResource(R.string.rating_display, formatRating(row.experience.rating)),
-                    color = MaterialTheme.colorScheme.tertiary)
+                    color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
                 row.experience.notes?.let { Text(it, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
-                if (name != null) Text(stringResource(R.string.entry_with_photo))
+                if (name != null) Text(stringResource(R.string.entry_with_photo), style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }

@@ -6,6 +6,11 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.background
+import it.dos.doubtini.ui.components.*
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -137,7 +142,10 @@ fun DoubtiniApp(
             topBar = {
                 Column {
                 TopAppBar(
-                    title = { Text(stringResource(title)) },
+                    title = {
+                        if (destination == Destination.HOME) BrandLogo(Modifier.width(172.dp).height(40.dp))
+                        else Text(stringResource(title), style = MaterialTheme.typography.titleLarge)
+                    },
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
                     navigationIcon = {
                         if (!isMainDestination) IconButton(onClick = {
@@ -161,7 +169,18 @@ fun DoubtiniApp(
                 }
             },
             bottomBar = {
-                if (isMainDestination) NavigationBar(
+                if (isMainDestination) Column {
+                    Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
+                        AmberButton(onClick = {
+                            val suggested = if (destination == Destination.HOME) geolocation.suggestedVenueId() else null
+                            navController.navigate(newExperienceRoute(venueId = suggested, suggested = suggested != null)) { launchSingleTop = true }
+                        }, modifier = Modifier.widthIn(max = 608.dp).fillMaxWidth()) {
+                            Icon(painterResource(R.drawable.ic_add), stringResource(R.string.new_experience))
+                            Spacer(Modifier.width(8.dp))
+                            Text(stringResource(R.string.new_experience))
+                        }
+                    }
+                    NavigationBar(
                     modifier = Modifier.testTag("bottom_navigation"),
                     containerColor = MaterialTheme.colorScheme.surface,
                 ) {
@@ -169,24 +188,26 @@ fun DoubtiniApp(
                         NavigationBarItem(
                             modifier = Modifier.testTag("navigation_${item.route}"),
                             selected = item == destination,
+                            colors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = MaterialTheme.colorScheme.primary,
+                                selectedTextColor = MaterialTheme.colorScheme.primary,
+                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                indicatorColor = Color.Transparent,
+                            ),
                             onClick = { navigateToMain(item) },
-                            icon = { Icon(painterResource(item.icon), contentDescription = null) },
+                            icon = {
+                                Box(Modifier.size(28.dp, 32.dp), contentAlignment = Alignment.TopCenter) {
+                                    Icon(painterResource(item.icon), contentDescription = null)
+                                    if (item == destination) Box(Modifier.align(Alignment.BottomCenter).size(16.dp, 2.dp)
+                                        .background(MaterialTheme.colorScheme.primary))
+                                }
+                            },
                             label = { Text(stringResource(item.title)) },
                         )
                     }
+                    }
                 }
-            },
-            floatingActionButton = {
-                if (isMainDestination) ExtendedFloatingActionButton(
-                    onClick = {
-                        val suggested = if (destination == Destination.HOME) geolocation.suggestedVenueId() else null
-                        navController.navigate(newExperienceRoute(venueId = suggested, suggested = suggested != null)) { launchSingleTop = true }
-                    },
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                    icon = { Icon(painterResource(R.drawable.ic_add), stringResource(R.string.new_experience)) },
-                    text = { Text(stringResource(R.string.new_experience)) },
-                )
             },
         ) { innerPadding ->
             NavHost(navController, startDestination = Destination.HOME.route,

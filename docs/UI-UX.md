@@ -1,6 +1,6 @@
 # Doubtini – Interfaccia ed esperienza utente
 
-Revisione 1.1 – 2026-12-04
+Revisione 1.2 – 2026-12-09 (fase 5.1)
 
 ## UX-001 – Principi
 
@@ -138,3 +138,15 @@ Home distingue riconoscimento spento, permesso assente/negato, posizione appross
 Interruttore persistente in Impostazioni, inizialmente spento; spegnerlo interrompe le richieste automatiche e rimuove i suggerimenti. Azioni esplicite per concedere permessi e aprire le impostazioni Android; un rifiuto non genera richieste a ogni apertura. Permesso approssimativo o errore permettono sempre la compilazione manuale. Un nuovo locale offre «Associa posizione attuale» e «Rimuovi posizione», entrambe facoltative; il nome resta sufficiente. Nessuna coordinata mostrata come testo tecnico e nessuna modifica alle coordinate già registrate.
 
 Il modulo segnala il locale suggerito e ne permette cambio/rimozione con i comandi già esistenti. La posizione acquisita successivamente non rimpiazza una scelta fatta nel modulo. Ritorno in primo piano produce un nuovo confronto, senza cambiare la bozza aperta; uscita dal primo piano annulla il rilevamento. Stile, palette, temi e icona provvisoria invariati. Prove fisiche da svolgere con la checklist dedicata; nessun restyling generale.
+
+## Fase 5.1 – Presentazione Midnight Amber
+
+Il comportamento UX-001–014 resta quello approvato. La revisione grafica usa titoli Playfair Display, Inter per interfaccia e dati, superfici calde e componenti Material 3 personalizzati. Il brief esterno approva Home B e board Bevande/dettaglio/registrazione come riferimenti visivi, non come nuove specifiche funzionali. Non sono introdotti campanella, scanner, indirizzi, immagini di locali o statistiche generali di consumo.
+
+L'azione Nuova esperienza occupa spazio misurato sopra la navigazione inferiore, con accesso dalle quattro sezioni e ritorno alla stessa origine; nessuna sovrapposizione ai contenuti. Home mantiene la ricerca generale, cinque esperienze recenti, esplorazione e tutti gli stati geografici; con locale contestuale il testo introduttivo si contrae per dare priorità al contesto. Ultima esperienza con immagine reale/alternativa di categoria, nota e voto, statistiche sempre contestuali. Nessuna presenza nel locale affermata come certa.
+
+Bevande resta una lista: ricerca nome/produttore, categorie in chip scorrevoli e ordinamento. Le immagini provengono dall'esperienza più recente del prodotto che possieda una foto; icona di categoria per assenza/errore, mai immagini stock. Dettagli preservano identificazione, media/ultimo voto/conteggio, confronto fra locali e gruppo senza locale, storico e azioni. Diario conserva raggruppamento mensile, tutti i filtri combinati, foto e flusso dettaglio/modifica/eliminazione. Locali senza rating globale.
+
+Modulo unico diviso visivamente in sezioni: nessun nuovo campo obbligatorio, limite alle note o dato preselezionato. Cinque stelle con frazioni e nove chip numerici da 1 a 5 a passi di 0,5, con descrizioni accessibili e target di almeno 48 dp; il voto iniziale resta assente. Una sola foto facoltativa; anteprima/dettaglio mantengono il contenuto completo mediante Fit. Nessun cambiamento a conferme distruttive, autocompletamento, annullamenti, permessi, progressi ed errori. Impostazioni conserva i tre temi e il riconoscimento con privacy; nessun controllo backup simulato.
+
+Tema chiaro proposto in BRAND, contrasto verificato automaticamente; approvazione visiva del proprietario pendente. Font grandi, contenuto scorrevole e spazi misurati per tastiera/barre. Collaudo fisico del restyling sul Galaxy A54 da eseguire separatamente dalle verifiche sintetiche sull'emulatore; esiti automatici finali in README.

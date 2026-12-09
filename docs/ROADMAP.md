@@ -1,8 +1,8 @@
 # Doubtini – Roadmap di implementazione
 
-Revisione 1.1 – 2026-12-04
+Revisione 1.2 – 2026-12-09 (fase 5.1)
 
-**Fasi 0–5 completate nell'implementazione e nelle verifiche automatiche.** Fase 0 verificata il 2026-12-04, fase 1 il 2026-12-07, fasi 2 e 3 il 2026-12-08, fasi 4 e 5 il 2026-12-09, con attribuzione delle prove e limiti nel [README](../README.md). Collaudo geografico della fase 5 sul campo ancora da eseguire con la checklist dedicata; fasi 6–7 non avviate. Il Samsung Galaxy A54 è il riferimento principale per verifiche manuali; priorità a una Alpha funzionale, stabile e capace di conservare i dati, senza rifiniture estetiche non necessarie. Ogni fase termina con verifiche, documentazione e, dal 2026-12-08, commit/push autorizzati delle sole fasi completate e controllate. Non avviare automaticamente la successiva.
+**Fasi 0–5 e 5.1 implementate e verificate automaticamente.** Date, attribuzioni e limiti nel [README](../README.md). Per la fase 5 il proprietario comunica «checklist fatta» sul Galaxy A54, senza misure o risultati individuali aggiunti dall'agente. Midnight Amber/Speakeasy è la fase 5.1 autorizzata prima della fase 6; collaudo visivo sul Galaxy e approvazione della proposta chiara restano al proprietario, con checklist separata. Fasi 6–7 non avviate. Commit/push delle sole fasi completate e controllate autorizzati; non avviare automaticamente la successiva.
 
 | Fase | Obiettivo | Requisiti principali |
 |---|---|---|
@@ -12,6 +12,7 @@ Revisione 1.1 – 2026-12-04
 | 3 – Completata | Registrazione, autocompletamento, modifica esperienza e foto | FUN-001/007/010/012/014/020, UX-012/013 |
 | 4 – Completata | Consultazione Bevande, Locali, Diario, ricerca e azioni di gestione | FUN-002/003/004/016/017/021, UX-004/007–012 |
 | 5 – Implementata e verificata automaticamente | Localizzazione in primo piano, Home contestuale e interruttore; checklist fisica predisposta | FUN-008/009/022, UX-003/005 |
+| 5.1 – Implementata e verificata automaticamente | Identità Midnight Amber, restyling Compose Speakeasy e logo approvati | BRAND, UI-UX; collaudo visivo Galaxy e proposta chiara da confermare |
 | 6 | Backup, ripristino sostitutivo e impostazioni | FUN-018/019/022, UX-014 |
 | 7 | Collaudo integrato, rifiniture e APK | Tutti |
 
@@ -86,6 +87,18 @@ Soglie iniziali centralizzate: 40 m più accuratezza corrente, accuratezza ≤ 5
 Build debug/release e lint riusciti; **50 unitari e 107 strumentali su API 37 superati**, nessun errore/fallimento/saltato, regressioni delle fasi precedenti incluse. Test dell'adattatore Android con provider sintetico dedicato, persistenza preferenza/coordinate, lifecycle, revoche/errori, scadenza, ambiguità, Home e conservazione dei dati. Lint zero errori e 16 avvisi, due controlli custom Lifecycle non caricati. Incidenti intermedi e comandi effettivi nel README.
 
 Telefono collegato ma escluso esplicitamente dal runner: nessuna prova fisica della fase 5, installazione o lettura dei dati del Galaxy da parte dell'agente. Per richiesta del proprietario, predisposta [checklist per il successivo collaudo](PHASE5-GALAXY-CHECKLIST.md), soprattutto interni/locali vicini; risultati ancora da comunicare. Locali esistenti senza coordinate restano manuali (O-003); API 24, comportamento Samsung reale, TalkBack e consumo energetico non verificati. Fase 6 e restyling **non avviati**.
+
+### 5.1 – Midnight Amber e restyling Speakeasy
+
+Autorizzata dal proprietario dopo la fase 5 pubblicata (`a665bdc`). Il pacchetto esterno PROMPT-CODEX/DESIGN-BRIEF approva palette scura Midnight Amber, logo prima variante, Home B e board Bevande/dettaglio/registrazione. Wine & Gold resta nello storico, sostituita per l'identità corrente. Il proprietario comunica «checklist fatta» sul Galaxy A54 per la fase 5: attestazione complessiva, senza misure o risultati individuali aggiunti dall'agente. Soglie geografiche invariate.
+
+Perimetro: design system nativo Compose/Material 3, tipografia locale redistribuibile, gerarchie, schede, pulsanti, navigazione, stelle comprese le mezze valutazioni, logo vettoriale e icone launcher adaptive/legacy/monochrome. Tutte le schermate, stati vuoti/errore/posizione e funzioni precedenti devono restare disponibili. Il tema chiaro è una proposta da implementare e verificare nel contrasto, con approvazione visiva ancora pendente. Nessuna modifica a persistenza, firma, ID app, backup, permessi, criteri geografici o funzionalità delle fasi successive.
+
+Criteri: build debug/release, unitari, strumentali e lint; regressioni precedenti, contrasto di entrambi i temi, testo grande, foto assenti, stelle frazionarie e navigazione; ispezione sintetica di tutte le sezioni, dettagli/modulo/Impostazioni, Home generale e contestuale nei due temi, logo e maschere launcher. Font con licenze e provenienza incluse. Solo asset di produzione nel repository, nessun mockup/foto/database. Prove fisiche del restyling da attribuire separatamente; nessun intervento automatico sul Galaxy. Fase 6 non avviata.
+
+Chiusura implementativa del 2026-12-09: design system nativo, Inter/Playfair statici OFL locali, tracciati logo e icone legacy/adaptive/monochrome, tutte le schermate e stati ridisegnati preservando funzioni, dati e privacy. Nessuna nuova dipendenza Gradle; schema, repository dati, storage, firma, ID e posizione invariati. Build debug/release, **54 unitari e 113 strumentali finali riusciti**, zero fallimenti/errori/saltati. Lint zero errori e 23 avvisi, inclusi tracciati logo complessi, varianti icona e suggerimento Modifier; dettagli ed esiti intermedi nel README. Contrasto, stelle, testo grande, selezione, navigazione, foto e regressioni verificate; schermate e maschere sintetiche ispezionate.
+
+Il Galaxy non è stato usato dall'agente. [Checklist visiva 5.1](PHASE51-GALAXY-CHECKLIST.md) da eseguire dal proprietario, inclusa approvazione della proposta chiara. API 24, TalkBack reale e resa OEM non provati; nessun APK pubblicato e nessuna fase 6 avviata.
 
 ### 6 – Backup
 

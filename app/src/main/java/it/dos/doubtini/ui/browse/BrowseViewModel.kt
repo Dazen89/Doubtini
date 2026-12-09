@@ -21,6 +21,7 @@ data class BrowseState(
     val products: List<ProductOverview> = emptyList(), val venues: List<VenueOverview> = emptyList(),
     val homeProducts: List<ProductOverview> = emptyList(), val homeVenues: List<VenueOverview> = emptyList(),
     val diary: DiaryResults = DiaryResults(emptyList(), emptyList()),
+    val productPhotos: Map<String, String> = emptyMap(),
 )
 
 class BrowseViewModel(private val repository: DiaryRepository, private val photos: PrivatePhotoStorage) : ViewModel() {
@@ -41,10 +42,20 @@ class BrowseViewModel(private val repository: DiaryRepository, private val photo
         _state.update { it.copy(loading = true, error = false) }
         observation = viewModelScope.launch {
             try {
-                val indexes = repository.observeCatalog().mapLatest { withContext(Dispatchers.Default) { BrowseRules.index(it) } }
-                combine(indexes, criteria) { index, filter -> index to filter }.mapLatest { (index, filter) ->
+                val indexes = repository.observeCatalog().mapLatest { snapshot -> withContext(Dispatchers.Default) {
+                    val index = BrowseRules.index(snapshot)
+                    // First photo in the existing consumption order; one pass per catalog emission.
+                    val photosByProduct = buildMap<String, String> {
+                        index.entries.forEach { entry -> entry.experience.photoPath?.let { path ->
+                            if (!containsKey(entry.product.id)) put(entry.product.id, path)
+                        } }
+                    }
+                    index to photosByProduct
+                } }
+                combine(indexes, criteria) { indexed, filter -> Triple(indexed.first, indexed.second, filter) }
+                    .mapLatest { (index, photosByProduct, filter) ->
                     withContext(Dispatchers.Default) {
-                        BrowseState(loading = false, index = index, criteria = filter,
+                        BrowseState(loading = false, index = index, criteria = filter, productPhotos = photosByProduct,
                             products = BrowseRules.products(index.products, filter.productQuery, filter.category, filter.sort),
                             venues = BrowseRules.venues(index.venues, filter.venueQuery),
                             homeProducts = if (filter.homeQuery.isBlank()) emptyList() else

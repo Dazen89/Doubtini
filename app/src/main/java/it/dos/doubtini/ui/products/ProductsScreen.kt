@@ -12,18 +12,19 @@ import it.dos.doubtini.R
 import it.dos.doubtini.domain.ProductSort
 import it.dos.doubtini.ui.browse.*
 import it.dos.doubtini.ui.components.EmptyState
+import it.dos.doubtini.ui.components.*
 
 @Composable
 fun ProductsScreen(state: BrowseState, model: BrowseViewModel, onOpen: (String) -> Unit) {
     BrowseList("products_list") {
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.products_description))
-                OutlinedTextField(state.criteria.productQuery,
+                Text(stringResource(R.string.products_description), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                SearchField(state.criteria.productQuery,
                     onValueChange = { value -> model.change { it.copy(productQuery = value) } },
-                    label = { Text(stringResource(R.string.search_products)) }, singleLine = true,
+                    label = stringResource(R.string.search_products),
                     modifier = Modifier.fillMaxWidth().testTag("product_search"))
-                CategoryMenu(state.criteria.category) { value -> model.change { it.copy(category = value) } }
+                CategoryChips(state.criteria.category) { value -> model.change { it.copy(category = value) } }
                 val sorts = listOf(MenuChoice("NAME", stringResource(R.string.sort_name), ProductSort.NAME),
                     MenuChoice("AVERAGE", stringResource(R.string.sort_average), ProductSort.AVERAGE),
                     MenuChoice("COUNT", stringResource(R.string.sort_count), ProductSort.COUNT))
@@ -36,6 +37,6 @@ fun ProductsScreen(state: BrowseState, model: BrowseViewModel, onOpen: (String) 
                 stringResource(R.string.products_empty_description))
         } else if (state.products.isEmpty()) item {
             NoResults { model.change { it.copy(productQuery = "", category = null, sort = ProductSort.NAME) } }
-        } else items(state.products, key = { it.product.id }) { row -> ProductCard(row) { onOpen(row.product.id) } }
+        } else items(state.products, key = { it.product.id }) { row -> ProductCard(row, state.productPhotos[row.product.id], model) { onOpen(row.product.id) } }
     }
 }

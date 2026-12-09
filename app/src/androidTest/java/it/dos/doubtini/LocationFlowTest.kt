@@ -106,10 +106,15 @@ class LocationFlowTest : DatabaseTestBase() {
         compose.waitUntil(15_000) { compose.onAllNodesWithText(text(resource)).fetchSemanticsNodes().isNotEmpty() }
     }
     private fun review(name: String) {
-        if (InstrumentationRegistry.getArguments().getString("phase5Capture") != "true") return
+        val args = InstrumentationRegistry.getArguments()
+        val prefix = when {
+            args.getString("phase5Capture") == "true" -> "phase5"
+            args.getString("phase51Capture") == "true" -> "phase51-location"
+            else -> return
+        }
         compose.waitForIdle()
         val descriptor = InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(
-            "screencap -p /data/local/tmp/doubtini-phase5-$name.png")
+            "screencap -p /data/local/tmp/doubtini-$prefix-$name.png")
         android.os.ParcelFileDescriptor.AutoCloseInputStream(descriptor).use { it.readBytes() }
     }
 
@@ -135,6 +140,7 @@ class LocationFlowTest : DatabaseTestBase() {
     @Test fun nearbyVenuesRequireManualChoiceAndSuggestedVenueCanBeChanged(): Unit = runBlocking {
         repository.addVenue(b)
         waitHomeMessage(R.string.geo_multiple)
+        review("multiple")
         compose.onNodeWithTag("home_context_venue").assertDoesNotExist()
         clickHome("candidate_${b.id}"); waitTag("home_context_venue")
         clickHome("home_new_at_venue"); waitTag("suggested_venue")
@@ -158,6 +164,7 @@ class LocationFlowTest : DatabaseTestBase() {
         clickHome("refresh_location"); waitHomeMessage(R.string.geo_permission_required)
         assertEquals(0,permissionRequests)
         clickHome("grant_location_permission"); waitHomeMessage(R.string.geo_denied)
+        review("denied")
         assertEquals(1,permissionRequests)
         compose.onNodeWithTag("navigation_diary").performClick(); openEditor(); selectProduct(); newVenue()
         click("capture_venue_coordinates"); assertEquals(2,permissionRequests)

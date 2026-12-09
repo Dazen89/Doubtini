@@ -195,7 +195,10 @@ class ExperienceFlowTest : DatabaseTestBase() {
         click("consumption_date")
         // Material calendar days expose the full accessible date in their text semantics.
         try {
-            compose.onNode(hasText("15", substring = true) and hasClickAction()).performClick()
+            val selectedDay = java.util.Calendar.getInstance().apply { set(java.util.Calendar.DAY_OF_MONTH, 15) }
+            val fullDate = java.text.DateFormat.getDateInstance(java.text.DateFormat.FULL, java.util.Locale.getDefault())
+                .format(selectedDay.time)
+            compose.onNode(hasText(fullDate) and hasClickAction()).performClick()
         } catch (error: Throwable) {
             throw AssertionError(compose.onAllNodes(isRoot(), useUnmergedTree = true).onLast().printToString(), error)
         }

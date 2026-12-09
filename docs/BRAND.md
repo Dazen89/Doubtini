@@ -1,37 +1,36 @@
 # Doubtini – Identità visiva
 
-Revisione 1.1 – 2026-12-04
+Revisione fase 5.1 – 2026-12-09
 
-## BRAND-001 – Direzione approvata
+## BRAND-001 – Direzione corrente approvata
 
-Wine & Gold. Elegante, minimale, personale, discreta anche in ambienti poco illuminati. Supportare tema chiaro, scuro e automatico secondo il sistema; evitare che il tema dinamico del dispositivo sostituisca la palette identitaria senza una futura decisione esplicita.
+**Midnight Amber / Speakeasy**, dal pacchetto grafico approvato dal proprietario per la fase 5.1. Sostituisce Wine & Gold nell'interfaccia corrente; la decisione precedente è conservata nello storico sotto e in D-020. Eleganza sobria, calda e leggibile, con accenti misurati. Nessun colore dinamico del dispositivo. Restano i temi automatico, scuro e chiaro.
 
-Palette di riferimento derivata dalle bozze approvate (i singoli ruoli Material 3 potranno essere affinati per accessibilità e contrasto):
-
-| Ruolo | Scuro | Chiaro |
+| Ruolo | Scuro approvato | Chiaro proposto, approvazione visiva pendente |
 |---|---|---|
-| Sfondo | `#17151B` | `#FAF6F8` |
-| Superficie | `#29252E` | `#F0E7EC` |
-| Primario | `#D8B1CA` | `#763E54` |
-| Testo su primario (riferimento) | `#392635` | `#FFFFFF` |
-| Valutazione / accento gold | `#E4B66C` | `#89601F` |
+| Sfondo | `#121212` | `#FAF5ED` |
+| Superficie | `#211F1C` | `#F1E7DA` |
+| Primario / stelle / selezioni | `#D5A05B` | `#89531B` |
+| Secondario wine | `#634047` | `#634047` |
+| Testo principale | `#F4E7CF` | `#2A211A` |
+| Testo su primario | `#121212` | `#FFFFFF` |
 
-Il bordeaux `#763E54` costituisce anche un colore identitario. Non usare il gold per ogni azione; riservarlo in particolare alle valutazioni. Verificare contrasto, dimensioni testo, stati disabilitati e selezionati in entrambi i temi; non affidare significati unicamente al colore.
+I ruoli aggiuntivi sono espliciti in `ui/theme/Theme.kt`. Il wine scuro è usato come contenitore/decorazione, non come testo piccolo su Midnight. Testo normale almeno 4,5:1 nelle coppie effettivamente usate; contorni dei controlli essenziali almeno 3:1. I bordi decorativi non comunicano da soli selezione o azioni. Nessun gradiente metallico o bordo dorato su tutte le schede.
 
-## BRAND-002 – Icona e logo
+## BRAND-002 – Logo e icona
 
-Fusione tra punto interrogativo e calice, con **priorità alla leggibilità del punto interrogativo**. Il calice deve emergere dalla forma del simbolo, non essere un semplice elemento separato accostato al punto interrogativo. Rappresentare il dubbio e la scelta, con un richiamo secondario alle bevande. Simbolo semplice, compatto, vettoriale, riconoscibile anche in dimensioni ridotte e adatto a possibili evoluzioni oltre le bevande.
+Approvati la prima variante del simbolo interrogativo-calice, il logo e la Home B nel pacchetto esterno. I tre riferimenti PNG e tutti i vettori/previews di assets sono stati esaminati direttamente. I vettori forniti sono un adattamento piatto autorizzato per produzione, non una riproduzione dell'effetto metallico dei mockup; lettering convertito in tracciati, distinto dai font UI.
 
-Direzione proposta: fondo wine/bordeaux, segno avorio o champagne e accento oro misurato. Il disegno definitivo, il logo testuale, il file vettoriale e le risorse launcher/adaptive icon non sono ancora stati creati o approvati. Non trattare gli schizzi precedenti come asset definitivi. Usare provvisoriamente un'icona semplice durante lo sviluppo; nessun blocco sul logo per iniziare l'app.
+VectorDrawable nativi: logo orizzontale nell'intestazione Home e nelle informazioni, logo completo disponibile; varianti scura e chiara con colori adatti al fondo, senza tint uniforme che riempia i dettagli. Launcher con solo simbolo, fondo Midnight, foreground 108 × 108 centrato nella zona sicura; adaptive da API 26, monochrome da API 33, fallback vettoriali legacy API 24–25 e round. Nel monocromatico si conserva la silhouette e si omette il piccolo foro dell'oliva. Nessun vecchio robot Android, mockup o bitmap fotografica nel pacchetto dell'app.
 
-## BRAND-003 – Componenti
+## BRAND-003 – Tipografia e componenti
 
-Riferimento: Material 3 personalizzato, Roboto (o font di sistema coerente), titoli puliti, icone prevalentemente lineari, schede arrotondate, stelle dorate e fotografie valorizzate senza invadere il flusso. Animazioni brevi e discrete, pulsanti e campi comodi da usare con una mano. Nessuna fotografia stock nell'archivio personale in assenza della foto dell'utente.
+Playfair Display per titoli editoriali e intestazioni; Inter per testo, moduli, numeri e comandi, con cifre tabulari. Font statici locali non modificati, compatibili con min API 24, senza download durante l'uso. Font/copyright/licenze OFL redistribuiti nell'APK; provenienza e hash in [ASSET-NOTICES.md](ASSET-NOTICES.md). Nessuna licenza generale del progetto introdotta.
 
-Le esatte dimensioni, spaziature, tipografia del marchio e geometria del simbolo sono dettagli da rifinire durante i prototipi. Non è stato generato un asset grafico in questa revisione.
+Spaziatura su base 4/8 dp, margini 16 dp, larghezza contenuti massima 640 dp, raggi 12–16 dp per i componenti principali, comandi almeno 48 dp. Schede calde, intestazioni serif, dati con gerarchie distinte. Cinque stelle disegnate in Compose con riempimento frazionario; voto numerico accessibile sempre associato. Modulo con sezioni bevanda/valutazione/contesto/data/foto, nove scelte esplicite a mezzi punti e nessuna preselezione.
 
-## Applicazione nella fase 1 – 2026-12-07
+Navigazione inferiore con icona e testo, selezione amber; azione principale larga in spazio misurato sopra la navigazione. Ricerca sempre presente in Home, cataloghi a lista compatta con vere anteprime private oppure icona di categoria. Nessuna foto stock, indirizzo o statistica immaginaria. Valutazione media, ultimo voto e conteggio restano concetti separati; nessuna valutazione globale dei locali.
 
-La shell Compose applica gli esadecimali approvati a sfondo, superficie, primario, testo sul primario e accento gold nei due temi. Gli ulteriori ruoli Material 3 usano tonalità coordinate, con testo e selezione distinguibili anche senza colore. Il gold è assegnato al ruolo terziario per le future valutazioni; gli stati vuoti non mostrano stelle o voti fittizi. Il colore dinamico del dispositivo è disattivato.
+## Storico – Wine & Gold, fasi 1–5
 
-Tipografia Material 3 con font di sistema, icone lineari, schede arrotondate, pulsante principale wine e navigazione con indicatore e testo. Nessuna fotografia o nuovo logo: l'icona launcher Android esistente rimane provvisoria. I test verificano i valori della palette e un contrasto minimo 4,5:1 per le coppie di testo utilizzate, incluse azioni e selezioni, in entrambi i temi; gli esiti e i limiti delle prove UI sono nel README.
+La direzione iniziale Wine & Gold prevedeva sfondo scuro `#17151B`, superficie `#29252E`, primario `#D8B1CA` e accento `#E4B66C`; nel chiaro `#FAF6F8`, `#F0E7EC`, `#763E54` e `#89601F`. La shell del 2026-12-07 applicava Material 3 con font di sistema, icona Android provvisoria e tre modalità di tema. Questa identità è stata mantenuta fino alla fase 5 e sostituita esplicitamente dall'incarico 5.1, senza modificare il comportamento del prodotto. Gli esiti delle verifiche precedenti rimangono nel README.

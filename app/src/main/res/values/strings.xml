@@ -7,7 +7,12 @@
     <string name="settings_title">Impostazioni</string>
     <string name="navigate_back">Indietro</string>
     <string name="new_experience">Nuova esperienza</string>
-    <string name="home_headline">Ricorda il gusto.\nRitrova la scelta.</string>
+    <string name="home_headline">Ricorda il gusto. Ritrova la scelta.</string>
+    <string name="editor_product_section">La bevanda</string>
+    <string name="product_statistics_title">Le tue valutazioni</string>
+    <string name="editor_context_section">Il contesto</string>
+    <string name="rating_unselected">Scegli un voto da 1 a 5, anche con mezze stelle.</string>
+    <string name="photo_empty_hint">Un’etichetta, un ricordo. Aggiungi una sola foto, se vuoi.</string>
     <string name="home_description">Le tue esperienze ti aiutano a scegliere cosa bere e dove tornare.</string>
     <string name="home_empty_title">Il primo ricordo parte da te</string>
     <string name="home_empty_description">Non hai ancora registrato esperienze. Inizia da una bevanda: cosa ti è piaciuto e cosa preferiresti evitare?</string>

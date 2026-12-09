@@ -122,6 +122,20 @@ class NavigationTest {
         }
         compose.onNodeWithTag("product_query").assertIsDisplayed()
         compose.onNodeWithTag("product_query").assertTextContains("Bozza sintetica ricreata")
+        // Restoring focus can reopen the IME. Wait for its actual inset before testing Back;
+        // Espresso's closeSoftKeyboard can race the restored input connection on API 37.
+        compose.activityRule.scenario.onActivity { activity ->
+            androidx.core.view.WindowCompat.getInsetsController(activity.window, activity.window.decorView)
+                .hide(androidx.core.view.WindowInsetsCompat.Type.ime())
+        }
+        compose.waitUntil(5_000) {
+            var hidden = false
+            compose.activityRule.scenario.onActivity { activity ->
+                hidden = androidx.core.view.ViewCompat.getRootWindowInsets(activity.window.decorView)
+                    ?.isVisible(androidx.core.view.WindowInsetsCompat.Type.ime()) == false
+            }
+            hidden
+        }
         pressSystemBack()
         compose.onNodeWithTag("confirm_discard").performClick()
         compose.onNodeWithTag("navigation_diary").assertIsSelected()

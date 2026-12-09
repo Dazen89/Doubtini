@@ -1,6 +1,6 @@
 # Doubtini – Registro delle decisioni
 
-Revisione 1.1 – 2026-12-04
+Revisione 1.2 – 2026-12-09 (fase 5.1)
 
 Registro consolidato dalla conversazione progettuale. Non attribuisce date individuali non verificate alle singole decisioni. Distinguere le approvazioni del proprietario, le scelte tecniche di riferimento e i dettagli aggiunti durante la redazione. Gli ultimi due gruppi non autorizzano modifiche del perimetro.
 
@@ -27,7 +27,7 @@ Registro consolidato dalla conversazione progettuale. Non attribuisce date indiv
 | D-017 | Ricerca e filtri Bevande, ricerca per produttore, ordinamenti, conteggio esperienze, nessun rating globale locale, precompilazione da dettaglio. |
 | D-018 | Diario cronologico raggruppato per mese con filtri; registrazione a schermata unica, modifica/eliminazione esperienza, impostazioni e temi. |
 | D-019 | Entità `Product`, tabella `products`, FK `product_id`; interfaccia v1.0 «Bevande»; eventuale cibo futuro, non implementato. |
-| D-020 | Palette Wine & Gold, temi chiaro/scuro/automatico. |
+| D-020 | Palette Wine & Gold, temi chiaro/scuro/automatico. Storica: identità sostituita da D-023 in fase 5.1; modalità tema conservate. |
 | D-021 | Icona fusione punto interrogativo-calice, con priorità alla riconoscibilità del punto interrogativo. |
 | D-022 | Repository GitHub pubblico; dati degli utenti sempre privati/locali nella v1.0; distribuzione APK e licenza sono decisioni separate. |
 
@@ -126,3 +126,13 @@ Il proprietario comunica tutti e nove i controlli manuali della fase 4 superati 
 - I5-004: coordinate facoltative solo su richiesta per un nuovo locale, nella stessa transazione dell'esperienza. Nessun aggiornamento automatico né azione di correzione di coordinate esistenti; O-003 resta aperto. Le coordinate accettate appartengono alla bozza finché non salvata/scartata, senza cronologia di spostamenti.
 - I5-005: Home contestuale usa componenti e aggregazioni di fase 4, senza nuove formule di rating. Suggerimento applicato una sola volta alla nuova bozza, modificabile/rimuovibile e incapace di sovrascrivere scelte esplicite; nessuna creazione automatica di record. Ricerca e consultazione manuali mantenute.
 - I5-006: ID app, nome/schema DB, firma debug, backup disabilitato, temi e icona launcher invariati. Nessun tema persistente o backup di fase 6. Prove automatiche sull'emulatore con fixture/provider sintetici; telefono principale escluso dal runner, checklist separata per il collaudo geografico sul campo.
+
+## Fase 5.1 – Approvazioni e scelte di presentazione – 2026-12-09
+
+- D-023 (approvazione proprietario): Midnight Amber/Speakeasy sostituisce D-020 per l'identità corrente. Palette scura, prima variante logo, Home B e board delle tre schermate approvati nel pacchetto esterno. Tema chiaro da proporre con verifica contrasto, approvazione visiva ancora pendente. D-020 resta come decisione storica.
+- Attestazione proprietario: «checklist fatta» per la fase 5 sul Samsung Galaxy A54, comunicata nel pacchetto; nessuna misura o esito individuale dedotto dall'agente. Soglie geografiche conservate; questa attestazione non collauda il nuovo restyling.
+- I51-001: font UI Inter 4.1 statici Regular/SemiBold e Playfair Display statici Regular/Bold non modificati, locali, OFL e copyright incorporati. Nessuna nuova dipendenza o download a runtime; fonte/hash in ASSET-NOTICES. Il lettering del logo rimane il tracciato fornito, non il font UI.
+- I51-002: VectorDrawable dai vettori piatti autorizzati, varianti di contrasto per logo chiaro/scuro, icone legacy/adaptive/monochrome. Nessun effetto metallico bitmap dei mockup copiato nel prodotto. Solo asset di produzione nel repository.
+- I51-003: anteprima prodotto = prima foto nell'ordine di consumo già definito (consumedAt, createdAt, UUID decrescenti), indipendente dall'ultima esperienza eventualmente senza foto. Mappa calcolata in un passaggio fuori dal thread principale; cache e storage precedenti riusati, nessuna query/aggregazione nuova.
+- I51-004: comandi e navigazione conservati; azione principale larga sopra la barra inferiore in spazio misurato. Categorie Bevande in chip, filtri Diario con menu esistenti; stelle decorative frazionarie accompagnate da numeri, selettore a nove scelte da almeno 48 dp per rendere espliciti i mezzi punti. Nessuna preselezione, limite note o funzione dei mockup aggiunta.
+- I51-005: nessuna modifica a dati, foto originali/copie private, schema, UUID, firma, permessi, posizione o backup. Nessun uso del telefono da parte dell'agente; test/installazioni solo emulatore, collaudo visivo Galaxy da eseguire. Fase 6 non avviata.

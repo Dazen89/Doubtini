@@ -7,7 +7,7 @@ Assistente personale alla scelta di bevande, alimentato dalle proprie esperienze
 - Piattaforma iniziale: Android nativo
 - Perimetro: versione 1.0, utilizzo personale, dati locali, senza account o server
 - Repository GitHub: [Dazen89/Doubtini](https://github.com/Dazen89/Doubtini), visibilità pubblica verificata il 2026-12-04
-- Licenza del codice e degli asset: da definire dal proprietario
+- Licenza del codice e del marchio: da definire dal proprietario; font locali sotto OFL 1.1 con attribuzioni incluse
 - Documentazione consolidata: 2026-12-04, revisione 1.1 (app v1.0 invariata)
 
 ## Repository pubblico e privacy
@@ -27,11 +27,13 @@ Il codice sorgente e la documentazione sono destinati a un repository pubblico. 
 | [TECHNICAL.md](docs/TECHNICAL.md) | Stack, architettura e strategie tecniche |
 | [ROADMAP.md](docs/ROADMAP.md) | Sequenza di implementazione e criteri di verifica |
 | [DECISIONS.md](docs/DECISIONS.md) | Decisioni, proposte e questioni aperte |
-| [PHASE5-GALAXY-CHECKLIST.md](docs/PHASE5-GALAXY-CHECKLIST.md) | Collaudo geografico sul telefono, da eseguire |
+| [PHASE5-GALAXY-CHECKLIST.md](docs/PHASE5-GALAXY-CHECKLIST.md) | Collaudo geografico, attestazione complessiva ricevuta dal proprietario |
+| [ASSET-NOTICES.md](docs/ASSET-NOTICES.md) | Font, licenze, provenienza e vettori di produzione |
+| [PHASE51-GALAXY-CHECKLIST.md](docs/PHASE51-GALAXY-CHECKLIST.md) | Collaudo visivo del restyling sul Galaxy, da eseguire |
 
 ## Stato
 
-**Fasi 0–5 completate; fase 5 verificata automaticamente il 2026-12-09.** Riconoscimento geografico in primo piano e Home contestuale si aggiungono ai cataloghi, al Diario e alla registrazione con foto private. Build debug/release, 50 test unitari e 107 test strumentali riusciti; lint zero errori e 16 avvisi dettagliati sotto. Fasi 6–7 non avviate. Nessun dato dimostrativo permanente, account, rete applicativa, tracking o backup manuale. Il proprietario ha collaudato le fasi 3 e 4 sul Galaxy A54; per la fase 5 è predisposta la checklist fisica, non ancora eseguita dall'agente. Risultati attuali nella sezione Fase 5, esiti precedenti conservati come storico.
+**Fasi 0–5 e 5.1 implementate e verificate automaticamente.** Midnight Amber/Speakeasy su tutte le schermate, font locali e logo vettoriale, con funzionalità e archivio conservati. Build debug/release, 54 unitari e 113 strumentali finali riusciti; lint zero errori e 23 avvisi documentati in fondo. Il proprietario comunica «checklist fatta» della fase 5 sul Galaxy A54; il collaudo visivo 5.1 resta da svolgere. Fasi 6–7 non avviate. Nessun dato dimostrativo permanente, servizio remoto o backup manuale. Tema chiaro proposto, approvazione visiva pendente.
 
 Prima di intervenire, leggere `AGENTS.md` e tutta la documentazione collegata. Le osservazioni seguenti descrivono lo stato effettivo; non modificano le decisioni approvate.
 
@@ -39,7 +41,7 @@ Prima di intervenire, leggere `AGENTS.md` e tutta la documentazione collegata. L
 
 Un solo modulo applicativo `:app`, configurazione Gradle Kotlin DSL e catalogo versioni in `gradle/libs.versions.toml`. Namespace, application ID e package dei sorgenti sono `it.dos.doubtini`; versione applicativa `1.0`, codice `1`.
 
-- `app/src/main/`: manifest, `MainActivity`, shell in `ui/DoubtiniApp.kt`, navigazione, ViewModel, modulo/dettaglio esperienza, cataloghi, Diario, Home contestuale e tema; risorse launcher Android invariate.
+- `app/src/main/`: manifest, `MainActivity`, shell in `ui/DoubtiniApp.kt`, navigazione, ViewModel, modulo/dettaglio esperienza, cataloghi, Diario, Home contestuale e design system Midnight Amber; logo/icona vettoriali, font locali e licenze.
 - `app/src/main/java/it/dos/doubtini/domain/`: modelli, validazione e contratti repository/foto; `data/`: Room, vincoli, repository e storage fotografico privato.
 - `app/src/test/`: test JUnit su modulo, validazione, ricerca/filtri, matching geografico, tema, palette e contrasto.
 - `app/src/androidTest/`: test su persistenza, modifiche, foto, aggregazioni, posizione/preferenze, stato, privacy e UI tramite `AndroidJUnitRunner`; conteggi finali nelle sezioni delle fasi.
@@ -503,3 +505,61 @@ Il Galaxy A54 è collegato durante questa attività, ma **non viene usato dal ru
 I locali già registrati **senza coordinate restano manuali**: aggiunta/correzione delle coordinate di un locale esistente è O-003, non introdotta silenziosamente in questa fase. Nessuna accuratezza originaria dei locali è memorizzata nel modello preesistente. Non verificati API 24 su dispositivo/emulatore dedicato, comportamento OEM Samsung/permessi reali sul campo, TalkBack, consumo energetico misurato e taratura delle soglie. Il provider di sistema può essere indisponibile offline/in interni; l'app conserva tutte le funzioni manuali e non richiede Internet.
 
 La fase 6 **non è avviata**. Backup manuale e recupero dopo disinstallazione non sono ancora disponibili; aggiornare le Alpha senza cancellare dati e con la chiave debug locale già in uso. Nessun APK o allegato diagnostico destinato al repository.
+
+### Collaudo fisico della fase 5 comunicato dal proprietario
+
+Nel pacchetto grafico della fase 5.1 il proprietario comunica «checklist fatta» sul Samsung Galaxy A54. Si registra questa attestazione complessiva, senza attribuirla all'agente né dedurre misure, tarature o esiti individuali. Non sono stati acquisiti dati del telefono. Le soglie esistenti restano invariate; la conferma non riguarda il restyling successivo.
+
+## Fase 5.1 – Midnight Amber / Speakeasy
+
+Incarico limitato al restyling, partendo da main pulito e pubblicato `a665bdc6a5ed969e7ef67e2a7f3ea3b84ddb214c`. Letti integralmente AGENTS, README, docs e i tre documenti del pacchetto esterno; esaminati direttamente tutti i riferimenti, preview e vettori. Roadmap formalizzata prima dell'intervento. Midnight Amber sostituisce Wine & Gold conservandone lo storico in BRAND e DECISIONS.
+
+- Palette scura approvata, traduzione chiara proposta e modalità automatica/forzate; ruoli Material 3, barre di sistema e logo seguono il tema effettivo dell'app. Il colore dinamico rimane disattivato.
+- Playfair Display per titoli, Inter per interfaccia e cifre tabulari; font statici locali non modificati, copyright e licenze OFL incorporati. Nessuna nuova dipendenza Gradle o richiesta di rete a runtime. Provenienza e hash in ASSET-NOTICES.
+- Design system Compose con raggi, spazi, ricerca, pulsanti da almeno 48 dp, chip con segno di selezione, sezioni e stelle frazionarie. Navigazione con icona/testo e sottolineatura della sezione attiva; Nuova esperienza in spazio misurato sopra i tab.
+- Restyling Home generale/contestuale, Bevande, Locali, Diario, dettagli, modulo nuovo/modifica, Impostazioni e stati vuoti/errore/posizione. Campi e conferme invariati, locale sempre facoltativo, nove voti senza preselezione e una sola foto. Media, ultimo voto e conteggi distinti nei contesti corretti, anche Senza locale.
+- Anteprima prodotto dall'ultima esperienza con foto, derivata dal catalogo in un passaggio fuori dal main thread, con cache privata precedente; icona di categoria in assenza/errore. Foto intera nei dettagli/modulo (Fit), anteprime di lista ritagliate (Crop). Nessuna immagine stock o dato dimostrativo permanente.
+- Logo orizzontale/completo da tracciati forniti; icona con solo simbolo Midnight/Amber, adaptive/round/legacy/monochrome. Foreground leggermente ridotto rispetto all'SVG per mantenere anche lo stecchino entro il cerchio sicuro. Le vecchie bitmap Android sono rimosse; nessun mockup incorporato.
+
+File principali: `ui/theme/`, `ui/components/`, schermate `ui/`, sola derivazione foto di presentazione in BrowseViewModel, vettori/font/licenze e test. Nessuna modifica a dominio, Room, DAO, repository dati, storage foto, schema/snapshot 1, nome `doubtini.db`, ID `it.dos.doubtini`, versione app, firma debug, regole backup, permessi, provider o soglie geografiche. Nessuna migrazione o fallback distruttivo. Nessuna funzione della fase 6.
+
+### Verifiche della fase 5.1
+
+Verifiche finali del 2026-12-09 su AVD Medium_Phone_API_37.0 / Android 17. **54 unitari e 113 strumentali superati, zero fallimenti/errori/saltati**; tutti i precedenti 50/107 inclusi. Aggiunti quattro unitari (contrasto esteso e stelle) e sei strumentali (due itinerari visivi, testo grande, icone/licenze, thumbnail dopo consumo senza foto e quattro stati vuoti in temi forzati). Fixture esclusivamente sintetiche, database isolati e immagini generate a runtime. Nessun test disabilitato o saltato.
+
+| Verifica | Esito effettivo |
+|---|---|
+| `:app:assembleDebug` | Riuscito |
+| `:app:assembleRelease` | Riuscito, R8 incluso; APK non firmato/non pubblicato |
+| `:app:testDebugUnitTest` | 54 test, zero fallimenti/errori/saltati |
+| `:app:assembleDebugAndroidTest` | Riuscito |
+| `:app:connectedDebugAndroidTest`, suite finale | 113 test, zero fallimenti/errori/saltati; `BUILD SUCCESSFUL` |
+| `:app:lintDebug` | Zero errori, 23 avvisi descritti sotto |
+| Prove mirate precedenti | Otto test riusciti: ricreazione/ritorno, data/ora e sei prove di restyling |
+| Contrasto automatico | Testo ≥ 4,5:1 nelle coppie usate e contorni dei controlli ≥ 3:1 nei due temi |
+| APK debug con aapt2/apksigner | Package/versione invariati, certificato SHA-256 coincidente con baseline locale; font/licenze e icone legacy/adaptive/monochrome impacchettati |
+| Ispezione dell'agente | Schermate sintetiche dei due temi, vuoti, dettagli/modulo, Home con/senza locale, posizione negata/ambigua, foto/mezze stelle e maschere icona a 24/48/108 px |
+
+Comando finale effettivo, concluso in **7 minuti**, senza modifiche alla configurazione globale:
+
+```powershell
+$env:JAVA_HOME = 'C:/Program Files/Android/Android Studio/jbr'
+$env:ANDROID_SERIAL = 'emulator-5554'
+.\gradlew.bat --offline --no-configuration-cache --no-daemon --max-workers=2 '-Dorg.gradle.jvmargs=-Xmx1024m -Dfile.encoding=UTF-8' '-Pkotlin.compiler.execution.strategy=in-process' '-Pksp.incremental=false' :app:assembleDebug :app:assembleRelease :app:testDebugUnitTest :app:lintDebug :app:assembleDebugAndroidTest :app:connectedDebugAndroidTest '-Pandroid.testInstrumentationRunnerArguments.phase51Capture=true' --continue --console=plain
+```
+
+`phase51Capture` è facoltativo e acquisisce solo le fixture isolate in `/data/local/tmp/doubtini-phase51-*.png`; copie e tavole diagnostiche sotto `app/build/`, ignorate da Git. Nessuna immagine di review destinata alla pubblicazione. Il runner resta limitato all'emulatore mediante ANDROID_SERIAL; nessun comando sul telefono.
+
+Lint: i 16 avvisi precedenti (9 GradleDependency, 2 NewerVersionAvailable, 1 ObsoleteLintCustomCheck, 1 RedundantLabel, 3 UseKtx), più 4 VectorPath per il lettering originale di 5351 caratteri nei quattro loghi, 2 MonochromeLauncherIcon sui file v26 e 1 ModifierParameter sul default dimensionato dell'anteprima. Le icone monocromatiche sono effettivamente presenti nella variante v33 e verificate a runtime su API 37; mantenuta la separazione per versione senza soppressioni lint. Conservato il lettering vettoriale fornito senza semplificazioni visive; nessuna misura prestazionale su telefono. Il suggerimento ModifierParameter riguarda lo stile dell'API Compose, non un errore di layout rilevato. I due controlli custom Lifecycle incompatibili restano non eseguiti. Nessun aggiornamento dello stack, baseline o esclusione generale introdotta. Restano gli avvisi Java 25/protobuf e Criteria deprecata del test mock.
+
+Diff e file candidati controllati: sorgenti, risorse di produzione, font ufficiali con licenze e documentazione; nessun DB, foto, APK, chiave, configurazione riservata o mockup. Scansione euristica senza indicatori noti di segreti; non è un audit assoluto. Identità tecnica di commit senza indirizzi personali; nessuna modifica alle impostazioni Git globali.
+
+Esiti intermedi conservati: prima build debug/unitari/compilazione test riuscita. Prima suite mirata 14 prove con due fallimenti: stecchino fuori dal cerchio sicuro e IME ripristinata che intercettava Indietro; ridotto il simbolo e reso esplicito il controllo della tastiera. Prima suite completa 111 prove con due fallimenti, tutti gli altri riusciti: selettore del giorno «15» ambiguo con l'orario 15:xx nell'interfaccia sottostante, ed Espresso closeSoftKeyboard in gara con la connessione di input dopo ricreazione. Ora il test seleziona la data accessibile completa e attende l'inset IME nascosto tramite API Android prima di provare Indietro. Le asserzioni su giorno/ora, bozza conservata, conferma di scarto e ritorno non sono state rimosse o indebolite. Corretto inoltre un import dp omesso durante pulizia e l'esportazione opzionale della tavola icone diagnostica; nessuna modifica alla logica di dominio per aggirare i test.
+
+### Ispezione e limiti
+
+Ispezionate schermate native con sole fixture sintetiche: tutte le sezioni, Home con/senza contesto nei due temi, dettagli e confronto/null, nuovo/modifica, foto assente, filtri, Impostazioni e testo grande. Layout adattati ai contenuti reali; il marchio usa il vettore piatto fornito, senza l'effetto metallico dei mockup. Locali e Diario seguono il design system, come richiesto, senza mockup dedicati. Font Playfair statici dal repository ufficiale precedente ai variable font per uniformità con min API 24. Scelte e licenze in BRAND/ASSET-NOTICES.
+
+Il Galaxy collegato è rimasto escluso da runner, installazioni e letture: **nessuna prova fisica 5.1 dell'agente**. Preparata [checklist visiva Galaxy](docs/PHASE51-GALAXY-CHECKLIST.md). Restano approvazione visiva della proposta chiara, verifica OEM Samsung/icone a tema e resa su foto personali, TalkBack reale e prove API 24. Il test di testo grande è automatico e non equivale a un collaudo completo di ogni schermata e dimensione. Non sono state misurate prestazioni, consumo energetico o tempi di registrazione. Screenshot/report rimangono in `app/build/` o temporanei dell'emulatore, esclusi da Git.
+
+Fase 6 non avviata. Nessun APK pubblicato; backup manuale ancora assente. Gli aggiornamenti sul Galaxy dovranno preservare installazione/dati e firma debug locale.

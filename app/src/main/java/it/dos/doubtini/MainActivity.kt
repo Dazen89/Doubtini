@@ -19,8 +19,8 @@ class MainActivity : ComponentActivity() {
                         darkTheme
                     },
                     navigationBarStyle = SystemBarStyle.auto(
-                        Color.argb(230, 250, 246, 248),
-                        Color.argb(230, 23, 21, 27),
+                        Color.argb(230, 250, 245, 237),
+                        Color.argb(230, 18, 18, 18),
                     ) { darkTheme },
                 )
             })

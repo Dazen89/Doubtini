@@ -28,7 +28,6 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun ScreenContent(
     modifier: Modifier = Modifier,
-    reserveActionSpace: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
@@ -37,9 +36,8 @@ fun ScreenContent(
                 .widthIn(max = 640.dp)
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(start = 24.dp, end = 24.dp, top = 16.dp,
-                    bottom = if (reserveActionSpace) 112.dp else 32.dp),
-            verticalArrangement = Arrangement.spacedBy(24.dp),
+                .padding(start = Space.medium, end = Space.medium, top = Space.medium, bottom = Space.large),
+            verticalArrangement = Arrangement.spacedBy(Space.large),
             content = content,
         )
     }
@@ -50,7 +48,7 @@ fun EmptyState(@DrawableRes icon: Int, title: String, description: String) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(24.dp),
+        shape = MaterialTheme.shapes.medium,
     ) {
         Column(
             Modifier.padding(24.dp),

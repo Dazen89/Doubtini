@@ -13,6 +13,7 @@ import it.dos.doubtini.R
 import it.dos.doubtini.domain.*
 import it.dos.doubtini.ui.browse.*
 import it.dos.doubtini.ui.components.EmptyState
+import it.dos.doubtini.ui.components.*
 import it.dos.doubtini.ui.experience.formatDate
 import it.dos.doubtini.ui.experience.formatRating
 
@@ -21,7 +22,7 @@ fun DiaryScreen(index: CatalogIndex, filter: DiaryFilter, results: DiaryResults,
     onChange: ((DiaryFilter) -> DiaryFilter) -> Unit, onOpen: (String) -> Unit,
     scope: HistoryScope = HistoryScope()) {
     val hasScope = scope != HistoryScope()
-    BrowseList("diary_list", reserveActionSpace = !hasScope) {
+    BrowseList("diary_list") {
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (!hasScope) Text(stringResource(R.string.diary_description))
@@ -63,8 +64,8 @@ private fun DiaryFilters(index: CatalogIndex, filter: DiaryFilter, scope: Histor
     onChange: ((DiaryFilter) -> DiaryFilter) -> Unit) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     var dateField by rememberSaveable { mutableStateOf<String?>(null) }
-    OutlinedTextField(filter.query, onValueChange = { value -> onChange { it.copy(query = value) } },
-        label = { Text(stringResource(R.string.search_diary)) }, singleLine = true,
+    SearchField(filter.query, onValueChange = { value -> onChange { it.copy(query = value) } },
+        label = stringResource(R.string.search_diary),
         modifier = Modifier.fillMaxWidth().testTag("diary_search"))
     val active = listOf(filter.query.isNotBlank(), filter.category != null, filter.venueMode != VenueFilterMode.ALL,
         filter.startDay != null, filter.endDay != null, filter.minimumRating != null, filter.maximumRating != null).count { it }
@@ -89,10 +90,10 @@ private fun DiaryFilters(index: CatalogIndex, filter: DiaryFilter, scope: Histor
                 onChange { it.copy(venueMode = mode, venueId = id) }
             }
         }
-        OutlinedButton(onClick = { dateField = "start" }, modifier = Modifier.fillMaxWidth().testTag("period_start")) {
+        QuietButton(onClick = { dateField = "start" }, modifier = Modifier.fillMaxWidth().testTag("period_start")) {
             Text(stringResource(R.string.period_start, filter.startDay?.let(::formatDate) ?: stringResource(R.string.any_date)))
         }
-        OutlinedButton(onClick = { dateField = "end" }, modifier = Modifier.fillMaxWidth().testTag("period_end")) {
+        QuietButton(onClick = { dateField = "end" }, modifier = Modifier.fillMaxWidth().testTag("period_end")) {
             Text(stringResource(R.string.period_end, filter.endDay?.let(::formatDate) ?: stringResource(R.string.any_date)))
         }
         if (filter.startDay != null || filter.endDay != null) TextButton(onClick = {

@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.dp
 import it.dos.doubtini.R
 import it.dos.doubtini.ui.browse.*
 import it.dos.doubtini.ui.components.EmptyState
+import it.dos.doubtini.ui.components.*
 import it.dos.doubtini.ui.location.*
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
@@ -26,12 +27,14 @@ fun HomeScreen(state: BrowseState, model: BrowseViewModel,
     BrowseList("home_list") {
         item {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(stringResource(R.string.home_headline), style = MaterialTheme.typography.headlineLarge,
-                    color = MaterialTheme.colorScheme.primary)
-                Text(stringResource(R.string.home_description))
-                OutlinedTextField(state.criteria.homeQuery,
+                if (!searching && geo.selectedVenueId == null) {
+                    Text(stringResource(R.string.home_headline), style = MaterialTheme.typography.headlineMedium)
+                    Text(stringResource(R.string.home_description), style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                SearchField(state.criteria.homeQuery,
                     onValueChange = { value -> model.change { it.copy(homeQuery = value) } },
-                    label = { Text(stringResource(R.string.search_general)) }, singleLine = true,
+                    label = stringResource(R.string.search_general),
                     modifier = Modifier.fillMaxWidth().testTag("global_search"))
                 if (searching) TextButton(onClick = { model.change { it.copy(homeQuery = "") } }) {
                     Text(stringResource(R.string.clear_search))
@@ -45,7 +48,7 @@ fun HomeScreen(state: BrowseState, model: BrowseViewModel,
             }
             if (state.homeProducts.isNotEmpty()) {
                 item { SectionHeading(stringResource(R.string.global_products)) }
-                items(state.homeProducts, key = { "product_${it.product.id}" }) { row -> ProductCard(row) { onProduct(row.product.id) } }
+                items(state.homeProducts, key = { "product_${it.product.id}" }) { row -> ProductCard(row, state.productPhotos[row.product.id], model) { onProduct(row.product.id) } }
             }
             if (state.homeVenues.isNotEmpty()) {
                 item { SectionHeading(stringResource(R.string.global_venues)) }
@@ -58,13 +61,13 @@ fun HomeScreen(state: BrowseState, model: BrowseViewModel,
             items(state.index.entries.take(5), key = { it.experience.id }) { row ->
                 ExperienceCard(row, model) { onExperience(row.experience.id) }
             }
-            item { OutlinedButton(onClick = onOpenDiary, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.diary_open)) } }
+            item { QuietButton(onClick = onOpenDiary, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.diary_open)) } }
         }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SectionHeading(stringResource(R.string.home_explore))
-                OutlinedButton(onClick = onOpenProducts, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.explore_products)) }
-                OutlinedButton(onClick = onOpenVenues, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.explore_venues)) }
+                QuietButton(onClick = onOpenProducts, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.explore_products)) }
+                QuietButton(onClick = onOpenVenues, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.explore_venues)) }
             }
         }
         if (!searching && geo.enabled != true) contextualHome(state, model, geo, geolocation, onPermission, onSettings, onVenue, onExperience, onNewAtVenue)

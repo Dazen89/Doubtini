@@ -9,17 +9,17 @@ import org.junit.Test
 
 class PaletteTest {
     @Test
-    fun approvedWineAndGoldColorsArePreserved() {
-        assertEquals(Color(0xFFFAF6F8), LightColorScheme.background)
-        assertEquals(Color(0xFFF0E7EC), LightColorScheme.surface)
-        assertEquals(Color(0xFF763E54), LightColorScheme.primary)
+    fun approvedMidnightAmberColorsArePreserved() {
+        assertEquals(Color(0xFFFAF5ED), LightColorScheme.background)
+        assertEquals(Color(0xFFF1E7DA), LightColorScheme.surface)
+        assertEquals(Color(0xFF89531B), LightColorScheme.primary)
         assertEquals(Color.White, LightColorScheme.onPrimary)
-        assertEquals(Color(0xFF89601F), LightColorScheme.tertiary)
-        assertEquals(Color(0xFF17151B), DarkColorScheme.background)
-        assertEquals(Color(0xFF29252E), DarkColorScheme.surface)
-        assertEquals(Color(0xFFD8B1CA), DarkColorScheme.primary)
-        assertEquals(Color(0xFF392635), DarkColorScheme.onPrimary)
-        assertEquals(Color(0xFFE4B66C), DarkColorScheme.tertiary)
+        assertEquals(Color(0xFF89531B), LightColorScheme.tertiary)
+        assertEquals(Color(0xFF121212), DarkColorScheme.background)
+        assertEquals(Color(0xFF211F1C), DarkColorScheme.surface)
+        assertEquals(Color(0xFFD5A05B), DarkColorScheme.primary)
+        assertEquals(Color(0xFF121212), DarkColorScheme.onPrimary)
+        assertEquals(Color(0xFFD5A05B), DarkColorScheme.tertiary)
     }
 
     @Test
@@ -32,6 +32,27 @@ class PaletteTest {
                 assertTrue("Contrast $contrast for $foreground on $background", contrast >= 4.5f)
             }
         }
+    }
+
+    @Test
+    fun controlsAndAllUsedTextRolesHaveSufficientContrast() {
+        listOf(LightColorScheme, DarkColorScheme).forEach { s ->
+            val text = listOf(s.onSecondary to s.secondary, s.onTertiaryContainer to s.tertiaryContainer,
+                s.onError to s.error, s.onErrorContainer to s.errorContainer,
+                s.inverseOnSurface to s.inverseSurface, s.primary to s.surface,
+                s.primary to s.primaryContainer, s.onSurfaceVariant to s.surfaceContainerHighest,
+                s.onSurface to s.surfaceContainerHigh)
+            text.forEach { (front, back) -> assertContrast(front, back, 4.5f) }
+            listOf(s.background, s.surface, s.primaryContainer).forEach { surface ->
+                assertContrast(s.outline, surface, 3f)
+            }
+        }
+    }
+
+    private fun assertContrast(front: Color, back: Color, minimum: Float) {
+        val ratio = (maxOf(front.luminance(), back.luminance()) + .05f) /
+            (minOf(front.luminance(), back.luminance()) + .05f)
+        assertTrue("Contrast $ratio < $minimum for $front on $back", ratio >= minimum)
     }
 
     private fun textPairs(s: ColorScheme) = listOf(

@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -26,6 +27,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import it.dos.doubtini.R
 import it.dos.doubtini.ui.components.ScreenContent
+import it.dos.doubtini.ui.components.*
 import it.dos.doubtini.ui.theme.ThemeMode
 import it.dos.doubtini.ui.location.*
 import it.dos.doubtini.domain.GeoStatus
@@ -34,14 +36,14 @@ import it.dos.doubtini.domain.GeoStatus
 fun SettingsScreen(themeMode: ThemeMode, onThemeModeChange: (ThemeMode) -> Unit,
     geoState: GeolocationState = GeolocationState(), onRecognitionChange: (Boolean) -> Unit = {},
     onPermission: () -> Unit = {}, onRetryPreferences: () -> Unit = {}) {
-    ScreenContent(reserveActionSpace = false) {
+    ScreenContent() {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.theme_title), style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.semantics { heading() })
             Text(stringResource(R.string.theme_description),
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(24.dp)) {
+        Surface(color = MaterialTheme.colorScheme.surface, shape = MaterialTheme.shapes.medium) {
             Column(Modifier.selectableGroup().padding(vertical = 8.dp)) {
                 ThemeMode.entries.forEach { mode ->
                     Row(
@@ -68,8 +70,7 @@ fun SettingsScreen(themeMode: ThemeMode, onThemeModeChange: (ThemeMode) -> Unit,
                 }
             }
         }
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.geo_title), style = MaterialTheme.typography.titleLarge)
+        FormSection(stringResource(R.string.geo_title)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.geo_switch), modifier = Modifier.weight(1f))
                 val description = stringResource(R.string.geo_switch)
@@ -91,9 +92,8 @@ fun SettingsScreen(themeMode: ThemeMode, onThemeModeChange: (ThemeMode) -> Unit,
                 }
             }
         }
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(stringResource(R.string.about_title), style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.semantics { heading() })
+        FormSection(stringResource(R.string.about_title)) {
+            BrandLogo(Modifier.fillMaxWidth().height(52.dp).padding(vertical = 8.dp))
             Text(stringResource(R.string.app_version_label, stringResource(R.string.app_version)))
             Text(stringResource(R.string.local_storage_description),
                 color = MaterialTheme.colorScheme.onSurfaceVariant)

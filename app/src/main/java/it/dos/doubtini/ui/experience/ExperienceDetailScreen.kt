@@ -11,7 +11,10 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import it.dos.doubtini.ui.theme.Interface
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import it.dos.doubtini.ui.components.*
 import it.dos.doubtini.R
 import it.dos.doubtini.ui.components.ScreenContent
 
@@ -30,7 +33,7 @@ fun ExperienceDetailScreen(
     }
     BackHandler(enabled = state.deleting) { /* Finish the committed operation before leaving. */ }
     LaunchedEffect(state.deleted) { if (state.deleted) onDeleted(state.cleanupPending) }
-    ScreenContent(reserveActionSpace = false, modifier = Modifier.testTag("experience_detail")) {
+    ScreenContent(modifier = Modifier.testTag("experience_detail")) {
         if (state.loading || state.deleting) LinearProgressIndicator(Modifier.fillMaxWidth())
         state.issue?.let {
             Text(stringResource(it.messageResource()), color = MaterialTheme.colorScheme.error)
@@ -39,6 +42,14 @@ fun ExperienceDetailScreen(
             }
         }
         state.experience?.let { experience ->
+            state.preview?.let {
+                Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surface) {
+                    Image(it.asImageBitmap(), stringResource(R.string.photo_preview),
+                        Modifier.fillMaxWidth().heightIn(max = 360.dp).testTag("detail_photo"), contentScale = ContentScale.Fit)
+                }
+            }
+            if (state.photoError) Text(stringResource(R.string.photo_unavailable), color = MaterialTheme.colorScheme.error)
+            FormSection(stringResource(R.string.experience_detail_title)) {
             state.product?.let { product ->
                 Text(product.name, style = MaterialTheme.typography.headlineMedium,
                     modifier = Modifier.testTag("detail_product"))
@@ -47,8 +58,10 @@ fun ExperienceDetailScreen(
                 listOfNotNull(product.producer, product.ingredients, product.vintage, product.productSubtype,
                     product.style, product.aging, product.notes).filter { it.isNotBlank() }.forEach { Text(it) }
             }
+            RatingStars(experience.rating / 2.0, starSize = 28.dp)
             Text(stringResource(R.string.rating_display, formatRating(experience.rating)),
-                color = MaterialTheme.colorScheme.tertiary, style = MaterialTheme.typography.headlineSmall,
+                color = MaterialTheme.colorScheme.primary,
+                style = MaterialTheme.typography.titleMedium.copy(fontSize = 24.sp, lineHeight = 32.sp, fontFamily = Interface),
                 modifier = Modifier.testTag("detail_rating"))
             Text(state.venue?.name ?: stringResource(R.string.no_venue), modifier = Modifier.testTag("detail_venue"))
             Text(formatConsumption(experience.consumedAt), modifier = Modifier.testTag("detail_consumption"))
@@ -56,16 +69,12 @@ fun ExperienceDetailScreen(
                 Text(stringResource(R.string.price_display, ExperienceFormRules.formatPrice(it)))
             }
             experience.notes?.let { Text(it, modifier = Modifier.testTag("detail_notes")) }
-            state.preview?.let {
-                Image(it.asImageBitmap(), stringResource(R.string.photo_preview),
-                    Modifier.fillMaxWidth().heightIn(max = 480.dp).testTag("detail_photo"), contentScale = ContentScale.Fit)
             }
-            if (state.photoError) Text(stringResource(R.string.photo_unavailable), color = MaterialTheme.colorScheme.error)
-            Button(onClick = onEdit, enabled = !state.deleting && state.issue != EditorIssue.NOT_FOUND,
+            AmberButton(onClick = onEdit, enabled = !state.deleting && state.issue != EditorIssue.NOT_FOUND,
                 modifier = Modifier.fillMaxWidth().testTag("edit_experience")) {
                 Text(stringResource(R.string.edit_experience_title))
             }
-            OutlinedButton(onClick = model::requestDelete,
+            QuietButton(onClick = model::requestDelete,
                 enabled = !state.deleting && state.issue != EditorIssue.NOT_FOUND,
                 modifier = Modifier.fillMaxWidth().testTag("delete_experience")) {
                 Text(stringResource(R.string.delete_experience))
