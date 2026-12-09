@@ -164,4 +164,35 @@ class ExperienceEditorStateTest : DatabaseTestBase() {
         main { restored.save() }
         assertEquals("Aggiornamento sintetico", repository.getExperience(old.id)!!.notes)
     }
+
+    @Test fun selectedNamesRefreshAfterCatalogRenameWithoutChangingDraftAssociations() = runBlocking {
+        val model = model(); await(model) { !it.loading }; complete(model)
+        main { model.chooseVenue(venue()) }
+        val before = model.state.value.draft
+        repository.renameProduct(product().id,"Bevanda rinominata sintetica",product().updatedAt)
+        repository.renameVenue(venue().id,"Locale rinominato sintetico",venue().updatedAt)
+        val refreshed = await(model) { it.draft.productQuery == "Bevanda rinominata sintetica" &&
+            it.draft.venueQuery == "Locale rinominato sintetico" }
+        assertEquals(before.copy(productQuery = "Bevanda rinominata sintetica",venueQuery = "Locale rinominato sintetico"),refreshed.draft)
+    }
+
+    @Test fun experienceDetailObservesRenamesAndClearsDeletedExperienceAfterVenueCascade() = runBlocking {
+        val experience = experience(20,product(),venue()); repository.addExperience(experience)
+        lateinit var detail: ExperienceDetailViewModel
+        main {
+            detail = ExperienceDetailViewModel(repository,storage,experience.id)
+            ViewModelStore().also { it.put("detail",detail); stores.add(it) }
+        }
+        withTimeout(15_000) { detail.state.first { !it.loading && it.product != null } }
+        repository.renameProduct(product().id,"Nome sintetico aggiornato",product().updatedAt)
+        repository.renameVenue(venue().id,"Locale sintetico aggiornato",venue().updatedAt)
+        val refreshed = withTimeout(15_000) { detail.state.first {
+            it.product?.name == "Nome sintetico aggiornato" && it.venue?.name == "Locale sintetico aggiornato"
+        } }
+        assertEquals(experience,refreshed.experience)
+        repository.deleteVenue(venue().id,refreshed.venue!!.updatedAt,1)
+        val deleted = withTimeout(15_000) { detail.state.first { it.issue == EditorIssue.NOT_FOUND } }
+        assertNull(deleted.experience); assertNull(deleted.product); assertNull(deleted.venue)
+        assertNull(deleted.preview); assertFalse(deleted.confirmingDelete)
+    }
 }

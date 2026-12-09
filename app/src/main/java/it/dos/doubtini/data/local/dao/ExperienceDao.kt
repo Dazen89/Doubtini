@@ -31,6 +31,12 @@ internal interface ExperienceDao {
     @Query("SELECT * FROM experiences ORDER BY consumed_at DESC, created_at DESC, id DESC")
     fun observeAll(): Flow<List<ExperienceEntity>>
 
+    @Query("SELECT * FROM experiences ORDER BY consumed_at DESC, created_at DESC, id DESC")
+    suspend fun getAll(): List<ExperienceEntity>
+
+    @Query("SELECT COUNT(*) FROM experiences WHERE venue_id = :venueId")
+    suspend fun countAtVenue(venueId: String): Long
+
     @Query("SELECT COUNT(*) FROM experiences WHERE venue_id = :venueId AND photo_path IS NOT NULL")
     suspend fun countPhotosAtVenue(venueId: String): Long
 }

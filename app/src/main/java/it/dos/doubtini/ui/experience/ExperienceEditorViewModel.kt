@@ -40,6 +40,8 @@ class ExperienceEditorViewModel(
     private val photos: PrivatePhotoStorage,
     private val savedState: SavedStateHandle,
     val editingId: String? = null,
+    private val initialProductId: String? = null,
+    private val initialVenueId: String? = null,
 ) : ViewModel() {
     private val restored = savedState.get<Bundle>("draft")?.let(::draftFromBundle)
     private val initial = restored ?: ExperienceDraft().let {
@@ -94,12 +96,25 @@ class ExperienceEditorViewModel(
                     }
                     _state.update { it.copy(originalPhoto = loaded.photoPath) }
                 }
+                if (editingId == null && savedState.get<Boolean>("initialized") != true) {
+                    val product = initialProductId?.let { repository.getProduct(it) ?: throw NoSuchElementException() }
+                    val venue = initialVenueId?.let { repository.getVenue(it) ?: throw NoSuchElementException() }
+                    replaceDraft(_state.value.draft.copy(selectedProductId = product?.id,
+                        productQuery = product?.name.orEmpty(), category = product?.category,
+                        selectedVenueId = venue?.id, venueQuery = venue?.name.orEmpty()))
+                }
                 savedState["initialized"] = true
                 restoreCapture()
                 loadPreview()
                 combine(repository.observeProducts(), repository.observeVenues()) { products, venues ->
                     products to venues
                 }.collect { (products, venues) ->
+                    val current = _state.value.draft
+                    val refreshed = current.copy(
+                        productQuery = products.firstOrNull { it.id == current.selectedProductId }?.name ?: current.productQuery,
+                        venueQuery = venues.firstOrNull { it.id == current.selectedVenueId }?.name ?: current.venueQuery,
+                    )
+                    if (refreshed != current) replaceDraft(refreshed)
                     _state.update { it.copy(products = products, venues = venues, loading = false) }
                 }
             } catch (error: CancellationException) {

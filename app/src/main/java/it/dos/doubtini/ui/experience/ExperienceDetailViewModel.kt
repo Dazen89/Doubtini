@@ -43,14 +43,19 @@ class ExperienceDetailViewModel(
         observation = viewModelScope.launch {
             _state.update { it.copy(loading = true, issue = null) }
             try {
-                repository.observeExperience(id).collectLatest { experience ->
+                combine(repository.observeExperience(id), repository.observeProducts(), repository.observeVenues()) {
+                    experience, products, venues -> Triple(experience, products, venues)
+                }.collectLatest { (experience, products, venues) ->
                     if (experience == null) {
                         if (!_state.value.deleting && !_state.value.deleted) {
-                            _state.update { it.copy(loading = false, issue = EditorIssue.NOT_FOUND) }
+                            _state.update { it.copy(loading = false, experience = null, product = null,
+                                venue = null, preview = null, photoError = false, confirmingDelete = false,
+                                issue = EditorIssue.NOT_FOUND) }
                         }
                     } else {
-                        val product = repository.getProduct(experience.productId)
-                        val venue = experience.venueId?.let { repository.getVenue(it) }
+                        val product = products.firstOrNull { it.id == experience.productId } ?: return@collectLatest
+                        val venue = experience.venueId?.let { venueId -> venues.firstOrNull { it.id == venueId } }
+                        if (experience.venueId != null && venue == null) return@collectLatest
                         _state.update { it.copy(loading = false, experience = experience, product = product,
                             venue = venue, preview = null, photoError = false, issue = null) }
                         experience.photoPath?.let { name ->

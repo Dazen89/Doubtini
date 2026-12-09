@@ -250,4 +250,27 @@ class PrivatePhotosTest : DatabaseTestBase() {
         assertRejected { repository.addExperience(first, p, photoChange = PhotoChange.Replace(photo)) }
         assertNull(repository.getExperience(first.id)); assertTrue(draft(photo).exists())
     }
+
+    @Test fun confirmedVenueDeletionReportsCleanupFailureAndPreservesPhotosInOtherContexts() = runBlocking {
+        val p = product(); val v = venue(); val atVenue = experience(20,p,v); val elsewhere = experience(21,p)
+        repository.addExperience(atVenue,p,v,PhotoChange.Replace(stage()))
+        repository.addExperience(elsewhere,photoChange = PhotoChange.Replace(stage()))
+        val removedFile = saved(repository.getExperience(atVenue.id)!!.photoPath!!)
+        val keptFile = saved(repository.getExperience(elsewhere.id)!!.photoPath!!)
+        var fail = true
+        val controlled = object : PhotoFiles by storage {
+            override suspend fun cleanup(referencedNames: Set<String>): Boolean =
+                if (fail) throw IOException("Synthetic cleanup failure") else storage.cleanup(referencedNames)
+        }
+        repository = RoomDiaryRepository(database,controlled)
+        assertTrue(repository.deleteVenue(v.id,v.updatedAt,1).cleanupPending)
+        assertNull(repository.getVenue(v.id)); assertNull(repository.getExperience(atVenue.id))
+        assertNotNull(repository.getProduct(p.id)); assertEquals(elsewhere.copy(photoPath = repository.getExperience(elsewhere.id)!!.photoPath),
+            repository.getExperience(elsewhere.id))
+        assertTrue(removedFile.exists()); assertTrue(keptFile.exists())
+        fail = false; assertTrue(repository.cleanupOrphanPhotos())
+        assertFalse(removedFile.exists()); assertTrue(keptFile.exists())
+        val thumbnail = storage.thumbnailSaved(keptFile.name)
+        assertTrue(thumbnail.width <= 320 && thumbnail.height <= 320); thumbnail.recycle()
+    }
 }

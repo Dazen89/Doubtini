@@ -17,4 +17,10 @@ internal interface ProductDao {
 
     @Query("SELECT * FROM products ORDER BY name COLLATE NOCASE, id")
     fun observeAll(): Flow<List<ProductEntity>>
+
+    @Query("SELECT * FROM products ORDER BY name COLLATE NOCASE, id")
+    suspend fun getAll(): List<ProductEntity>
+
+    @Query("UPDATE products SET name = :name, updated_at = :updatedAt WHERE id = :id AND updated_at = :expectedUpdatedAt")
+    suspend fun rename(id: String, name: String, updatedAt: Long, expectedUpdatedAt: Long): Int
 }

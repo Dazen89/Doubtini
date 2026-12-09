@@ -150,6 +150,10 @@ class PrivatePhotoStorage(
         decodePreview(ownedFile(savedRoot, name))
     }
 
+    suspend fun thumbnailSaved(name: String): Bitmap = withContext(Dispatchers.IO) {
+        decodePreview(ownedFile(savedRoot, name), 320)
+    }
+
     suspend fun previewDraft(photo: StagedPhoto): Bitmap = withContext(Dispatchers.IO) {
         decodePreview(ownedFile(ownerDirectory(draftsRoot, photo.ownerId), photo.name))
     }
@@ -228,12 +232,12 @@ class PrivatePhotoStorage(
         }
     }
 
-    private fun decodePreview(file: File): Bitmap {
+    private fun decodePreview(file: File, maxEdge: Int = 1280): Bitmap {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeFile(file.path, bounds)
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) throw IOException("Photo unavailable")
         var sample = 1
-        while (max(bounds.outWidth, bounds.outHeight) / sample > 1280) sample *= 2
+        while (max(bounds.outWidth, bounds.outHeight) / sample > maxEdge) sample *= 2
         return BitmapFactory.decodeFile(file.path, BitmapFactory.Options().apply { inSampleSize = sample })
             ?: throw IOException("Photo unavailable")
     }

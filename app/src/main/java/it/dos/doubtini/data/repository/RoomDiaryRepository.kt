@@ -148,17 +148,61 @@ internal class RoomDiaryRepository(
     override fun observeVenueStatistics(venueId: String) =
         checkedId(venueId) { statistics.observeVenue(venueId) }
 
-    override suspend fun deleteVenue(id: String) {
+    override fun observeCatalog() = statistics.observeCatalogChanges().map {
+        database.withTransaction {
+            CatalogSnapshot(
+                products = products.getAll().map { it.toDomain() },
+                venues = venues.getAll().map { it.toDomain() },
+                experiences = experiences.getAll().map { it.toDomain() },
+                productStatistics = statistics.allProducts().associate { it.productId to it.statistics },
+                venueStatistics = statistics.allVenues().associate { it.venueId to it.statistics },
+                contexts = statistics.allContexts(),
+            )
+        }
+    }
+
+    override suspend fun renameProduct(id: String, name: String, expectedUpdatedAt: Long) {
         DataValidation.id(id)
+        val trimmed = name.trim().also { require(it.isNotBlank()) { "Empty name" } }
         writeLock.withLock {
+            database.withTransaction {
+                val current = products.getById(id) ?: throw CatalogConflictException()
+                if (current.updatedAt != expectedUpdatedAt) throw CatalogConflictException()
+                val updatedAt = maxOf(System.currentTimeMillis(), Math.addExact(current.updatedAt, 1L))
+                if (products.rename(id, trimmed, updatedAt, expectedUpdatedAt) != 1) throw CatalogConflictException()
+            }
+        }
+    }
+
+    override suspend fun renameVenue(id: String, name: String, expectedUpdatedAt: Long) {
+        DataValidation.id(id)
+        val trimmed = name.trim().also { require(it.isNotBlank()) { "Empty name" } }
+        writeLock.withLock {
+            database.withTransaction {
+                val current = venues.getById(id) ?: throw CatalogConflictException()
+                if (current.updatedAt != expectedUpdatedAt) throw CatalogConflictException()
+                val updatedAt = maxOf(System.currentTimeMillis(), Math.addExact(current.updatedAt, 1L))
+                if (venues.rename(id, trimmed, updatedAt, expectedUpdatedAt) != 1) throw CatalogConflictException()
+            }
+        }
+    }
+
+    override suspend fun deleteVenue(id: String, expectedUpdatedAt: Long?,
+        expectedExperienceCount: Long?): WriteOutcome {
+        DataValidation.id(id)
+        return writeLock.withLock {
             withContext(NonCancellable) {
                 database.withTransaction {
+                    if ((expectedUpdatedAt != null && venues.getById(id)?.updatedAt != expectedUpdatedAt) ||
+                        (expectedExperienceCount != null && experiences.countAtVenue(id) != expectedExperienceCount)) {
+                        throw CatalogConflictException()
+                    }
                     if (photos === NoPhotoFiles) {
                         check(experiences.countPhotosAtVenue(id) == 0L) { "Photo cleanup unavailable" }
                     }
                     venues.deleteById(id)
                 }
-                cleanupLocked()
+                WriteOutcome(cleanupPending = !cleanupLocked())
             }
         }
     }

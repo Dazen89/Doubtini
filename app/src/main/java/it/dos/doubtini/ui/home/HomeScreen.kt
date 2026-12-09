@@ -1,57 +1,63 @@
 package it.dos.doubtini.ui.home
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import it.dos.doubtini.R
+import it.dos.doubtini.ui.browse.*
 import it.dos.doubtini.ui.components.EmptyState
-import it.dos.doubtini.ui.components.ScreenContent
 
 @Composable
-fun HomeScreen(onOpenProducts: () -> Unit, onOpenVenues: () -> Unit,
-    hasExperiences: Boolean = false, onOpenDiary: () -> Unit = {}) {
-    ScreenContent {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(
-                stringResource(R.string.home_headline),
-                style = MaterialTheme.typography.headlineLarge,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.semantics { heading() },
-            )
-            Text(
-                stringResource(R.string.home_description),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        EmptyState(
-            R.drawable.ic_diary,
-            stringResource(if (hasExperiences) R.string.home_saved_title else R.string.home_empty_title),
-            stringResource(if (hasExperiences) R.string.home_saved_description else R.string.home_empty_description),
-        )
-        if (hasExperiences) OutlinedButton(onClick = onOpenDiary, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.diary_open))
-        }
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(
-                stringResource(R.string.home_explore),
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.semantics { heading() },
-            )
-            OutlinedButton(onClick = onOpenProducts, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.explore_products))
+fun HomeScreen(state: BrowseState, model: BrowseViewModel,
+    onOpenProducts: () -> Unit, onOpenVenues: () -> Unit, onOpenDiary: () -> Unit,
+    onProduct: (String) -> Unit, onVenue: (String) -> Unit, onExperience: (String) -> Unit) {
+    val searching = state.criteria.homeQuery.isNotBlank()
+    BrowseList("home_list") {
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(R.string.home_headline), style = MaterialTheme.typography.headlineLarge,
+                    color = MaterialTheme.colorScheme.primary)
+                Text(stringResource(R.string.home_description))
+                OutlinedTextField(state.criteria.homeQuery,
+                    onValueChange = { value -> model.change { it.copy(homeQuery = value) } },
+                    label = { Text(stringResource(R.string.search_general)) }, singleLine = true,
+                    modifier = Modifier.fillMaxWidth().testTag("global_search"))
+                if (searching) TextButton(onClick = { model.change { it.copy(homeQuery = "") } }) {
+                    Text(stringResource(R.string.clear_search))
+                }
             }
-            OutlinedButton(onClick = onOpenVenues, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.explore_venues))
+        }
+        if (searching) {
+            if (state.homeProducts.isEmpty() && state.homeVenues.isEmpty()) item {
+                NoResults { model.change { it.copy(homeQuery = "") } }
+            }
+            if (state.homeProducts.isNotEmpty()) {
+                item { SectionHeading(stringResource(R.string.global_products)) }
+                items(state.homeProducts, key = { "product_${it.product.id}" }) { row -> ProductCard(row) { onProduct(row.product.id) } }
+            }
+            if (state.homeVenues.isNotEmpty()) {
+                item { SectionHeading(stringResource(R.string.global_venues)) }
+                items(state.homeVenues, key = { "venue_${it.venue.id}" }) { row -> VenueCard(row) { onVenue(row.venue.id) } }
+            }
+        } else if (state.index.entries.isEmpty()) item {
+            EmptyState(R.drawable.ic_diary, stringResource(R.string.home_empty_title), stringResource(R.string.home_empty_description))
+        } else {
+            item { SectionHeading(stringResource(R.string.recent_experiences)) }
+            items(state.index.entries.take(5), key = { it.experience.id }) { row ->
+                ExperienceCard(row, model) { onExperience(row.experience.id) }
+            }
+            item { OutlinedButton(onClick = onOpenDiary, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.diary_open)) } }
+        }
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SectionHeading(stringResource(R.string.home_explore))
+                OutlinedButton(onClick = onOpenProducts, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.explore_products)) }
+                OutlinedButton(onClick = onOpenVenues, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.explore_venues)) }
             }
         }
     }

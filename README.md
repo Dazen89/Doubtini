@@ -30,7 +30,7 @@ Il codice sorgente e la documentazione sono destinati a un repository pubblico. 
 
 ## Stato
 
-**Fasi 0–3 completate; fase 3 verificata il 2026-12-08.** Registrazione, autocompletamento, dettaglio/modifica/eliminazione delle esperienze e foto private sono collegati a Room. Build debug/release, 29 test unitari e 66 test strumentali riusciti; lint zero errori e otto avvisi. Il Diario offre soltanto il percorso minimo per provare il ciclo completo; consultazione estesa e fasi 4–7 non avviate. Nessun dato dimostrativo permanente, geolocalizzazione, account o backup manuale. Gli esiti delle fasi precedenti sono conservati sotto come storico; risultati attuali nella sezione Fase 3.
+**Fasi 0–4 completate; fase 4 verificata il 2026-12-09.** Consultazione reale di Bevande/Locali/Diario, ricerca e filtri, confronto dei contesti, rinomina e cancellazione locale confermata si aggiungono alla registrazione e alle foto private della fase 3. Build debug/release, 40 test unitari e 85 test strumentali riusciti; lint zero errori e otto avvisi preesistenti. Fasi 5–7 non avviate. Nessun dato dimostrativo permanente, geolocalizzazione, account o backup manuale. Il proprietario ha collaudato la fase 3 sul Galaxy A54; la fase 4 è verificata dall'agente sull'emulatore, non sul telefono. Esiti precedenti conservati come storico; risultati attuali nella sezione Fase 4.
 
 Prima di intervenire, leggere `AGENTS.md` e tutta la documentazione collegata. Le osservazioni seguenti descrivono lo stato effettivo; non modificano le decisioni approvate.
 
@@ -364,4 +364,67 @@ Prova eseguita dall'agente sull'AVD API 37 tramite ADB, distinta dai test automa
 
 Il **Galaxy A54 non era collegato**: nessuna prova manuale della fase 3 su dispositivo fisico, fotocamera/galleria Samsung, aggiornamento della sua installazione, leggibilità di vere etichette o condizioni di memoria/storage reali. Non eseguiti API 24/fallback del selettore su vecchi Android, TalkBack reale, power-loss del filesystem o una futura migrazione di schema inesistente. Le scelte di compressione restano da verificare sul telefono principale. Non è stato misurato l'obiettivo indicativo di 20 secondi.
 
-La fase 4 rimane non avviata. La base di registrazione prepara il collaudo Alpha sul Galaxy e il successivo lavoro di consultazione, che richiede un nuovo incarico. Backup manuale e recupero dopo disinstallazione/cancellazione dati non sono disponibili: aggiornare il telefono senza disinstallare, mantenendo la chiave debug locale.
+Alla chiusura della fase 3, la fase 4 non era avviata; è stata poi autorizzata con l'incarico del 2026-12-09 descritto sotto. Backup manuale e recupero dopo disinstallazione/cancellazione dati non sono disponibili: aggiornare il telefono senza disinstallare, mantenendo la chiave debug locale.
+
+### Collaudo fisico della fase 3 comunicato dal proprietario – 2026-12-09
+
+Il proprietario conferma installazione e collaudo riusciti sul **Samsung Galaxy A54**: nuovo prodotto e locale, valutazione con mezze stelle, foto da fotocamera, riutilizzo di prodotto/locale esistenti, esperienza senza locale, foto dalla galleria, persistenza di dati/fotografie dopo chiusura e riapertura, modifica della valutazione ed eliminazione di una singola esperienza. Queste prove manuali sono state eseguite dal proprietario, non dall'agente, e sono distinte dai test automatici e dalle prove sull'emulatore del 2026-12-08. Nessuna foto, database o informazione personale del collaudo è stata acquisita o pubblicata. La conferma non riguarda API 24, TalkBack, power-loss, misura dei tempi o verifica sistematica della leggibilità di vere etichette.
+
+## Fase 4 – Consultazione e confronto
+
+Incremento del 2026-12-09 limitato a FUN-002/003/004/016/017/021 e UX-004/007–012. Verificato all'inizio main pulito e coincidente con origin/main al commit di fase 3 `0104efcd83b24aec62c144ca8625e27c076bc2be`. Nessuna implementazione della fase 5.
+
+- Bevande: catalogo reale, ricerca nome/produttore, categoria e ordinamenti nome/media/conteggio. Media, ultimo voto per data di consumo e numero di esperienze distinti; prodotti inutilizzati conservati senza voto fittizio. Dettaglio identificativo, statistiche globali, confronto per locale e gruppo «Senza locale», storico completo o vincolato al contesto, nuova esperienza precompilata e sola rinomina.
+- Locali: ricerca per nome, conteggio esperienze e bevande distinte; dettaglio con ultimo consumo, prodotti ordinati per media nel locale, statistiche e storico contestuali. Rinomina e registrazione precompilata. Eliminazione confermata con numero delle esperienze coinvolte, cascade delle sole esperienze collegate e pulizia delle copie fotografiche inutilizzate; prodotti e altri contesti conservati. Nessuna media globale del locale.
+- Diario: consumi decrescenti e mesi in italiano, ricerca su bevanda/produttore/locale/note, categoria, locale specifico/tutti/senza locale, periodo e intervallo di voto con mezzi punti. Filtri combinati, intervalli invertiti segnalati, anteprime private e riuso del dettaglio/modifica/eliminazione della fase 3.
+- Home: ricerca generale con risultati Bevande/Locali distinti e cinque consumi recenti; nuova esperienza sempre raggiungibile. Stati di caricamento, errore con nuovo tentativo, vuoto e nessun risultato. Nomi e aggregazioni si aggiornano dopo scritture; un dettaglio cancellato dalla cascade smette di mostrare i dati rimossi.
+
+**Nessuna nuova dipendenza.** File interessati: DAO/proiezioni SQL e repository, `domain/BrowseRules.kt` e snapshot, `ui/browse/`, quattro sezioni e navigazione, aggiornamento dei nomi nel modulo/dettaglio esperienza, anteprime ridotte in `PrivatePhotoStorage`, risorse italiane/vettori di categoria e test. Documenti aggiornati: README, ROADMAP, TECHNICAL, DATABASE, UI-UX e DECISIONS. Icona launcher, palette e temi conservati.
+
+### Integrità e scelte della fase 4
+
+Application ID `it.dos.doubtini`, database `doubtini.db`, schema/snapshot/trigger 1, versione app e configurazione debug invariati; nessuna migrazione o fallback distruttivo. Backup automatico/trasferimento sempre disabilitati. Nessun dato dimostrativo permanente, account, rete, analytics o acquisizione posizione.
+
+Un unico catalogo transazionale osservabile legge anagrafiche, esperienze e proiezioni aggregate con sei query a numero fisso. Formule SQL condivise con le query singole precedenti, nessuna aggregazione duplicata nella UI e nessun Flow per ogni scheda. Filtri/ordinamenti fuori dal thread principale; media visualizzata con un decimale ma confronto sulla media reale. Parità risolte per nome/UUID, ultime esperienze per consumo/creazione/UUID. I prodotti senza esperienze rimangono nel catalogo con conteggio zero e voti null.
+
+Rinomina limitata a nome/timestamp, ID e altri attributi preservati, controllo della versione attesa. Cancellazione locale in transazione con versione e conteggio confermati: un cambiamento richiede una nuova conferma. La pulizia foto riusa il protocollo di fase 3; un errore successivo al commit è segnalato come pulizia pendente, senza invitare a ripetere una cancellazione già riuscita. Anteprime entro 320 px con cache LRU di 8 MiB più immagini ancora visibili, decodifica I/O e stato foto illeggibile.
+
+Ricerca parziale letterale case-insensitive; nessuna ricerca fuzzy. Periodo a giorni locali inclusivi, con Calendar per giorni di 23/25 ore e conversione dal DatePicker UTC. Lo storico mantiene il proprio vincolo prodotto/locale/null anche reimpostando i filtri. Filtri conservati nella sessione/ViewModel durante cambio tab e ricreazione, non dopo morte del processo. Nessuna nuova preferenza permanente o DataStore anticipato. Scelte reversibili I4 in DECISIONS.md.
+
+### Verifiche della fase 4
+
+Verifiche automatiche finali sull'AVD Medium_Phone_API_37.0 / Android 17, con database separati e sole fixture sintetiche. Immagini generate a runtime, nessun asset fotografico permanente. I 66 test strumentali precedenti sono inclusi nelle regressioni; aggiunti 19 test strumentali (7 catalogo/persistenza, 9 UI, 2 stato esperienza, 1 foto) e 11 unitari per ricerca/filtri/ordinamenti.
+
+| Verifica | Esito effettivo |
+|---|---|
+| `:app:assembleDebug` | Riuscito |
+| `:app:assembleRelease` | Riuscito, R8 incluso; APK non firmato/non pubblicato |
+| `:app:testDebugUnitTest` | 40 test, zero fallimenti/errori/saltati |
+| `:app:assembleDebugAndroidTest` | Riuscito |
+| `:app:connectedDebugAndroidTest`, suite finale | 85 test, zero fallimenti/errori/saltati; `BUILD SUCCESSFUL` |
+| `:app:lintDebug` | Zero errori, otto avvisi preesistenti |
+| APK debug con aapt2/apksigner | ID/versione invariati, certificato coincidente con la baseline locale |
+| Schema, manifest, firma e backup | Nessuna modifica ai relativi file; regressioni di persistenza/privacy superate |
+| Ispezione visiva dell'agente | Sette schermate sintetiche acquisite dai test: bevanda, contesti, locale/prodotti, Diario e ricerca generale |
+
+Copertura specifica: equivalenza aggregazioni bulk/singole e gruppo null, anagrafiche vuote/omonime, invalidazioni a conteggi invariati, modifica di un consumo vecchio senza spostare l'ultimo voto, rinomina con ID/attributi/coordinate sintetiche preservati, nomi aggiornati in modulo/dettaglio, versione obsoleta e conteggio di conferma cambiato, cascade e altri contesti intatti. Pulizia foto riuscita e fallita con ripresa; anteprima ridotta. Ricerca e filtri in AND, voti a mezzi punti, date inclusive/cambi d'ora, ordine stabile e gruppi mensili, scope storico, precompilazione, validazione rinomina e conferma/annullamento cancellazione. Errore di catalogo simulato con ritorno e nuovo tentativo; dettaglio svuotato dopo cascade. Regressioni di navigazione/temi, inserimento/edit/delete, foto/annullamenti, persistenza e protezioni incluse.
+
+Comando finale, concluso in 3 minuti e 6 secondi (build già eseguite e valide riutilizzate quando aggiornate):
+
+```powershell
+$env:JAVA_HOME = 'C:/Program Files/Android/Android Studio/jbr'
+$env:ANDROID_SERIAL = 'emulator-5554'
+.\gradlew.bat --offline --no-configuration-cache --no-daemon --max-workers=2 '-Dorg.gradle.jvmargs=-Xmx1024m -Dfile.encoding=UTF-8' '-Pkotlin.compiler.execution.strategy=in-process' '-Pksp.incremental=false' :app:assembleDebug :app:assembleRelease :app:testDebugUnitTest :app:lintDebug :app:assembleDebugAndroidTest :app:connectedDebugAndroidTest '-Pandroid.testInstrumentationRunnerArguments.phase4Capture=true' --continue --console=plain
+```
+
+`phase4Capture` è facoltativo e acquisisce solo le fixture isolate di CatalogFlowTest per review locale; file diagnostici sotto `app/build/`, esclusi da Git. Il connected resta riservato all'emulatore: il runner può disinstallare l'app. Nessuna installazione, disinstallazione o lettura dei dati del Galaxy effettuata dall'agente. L'ispezione di screenshot di test non equivale a una prova manuale fisica.
+
+Esiti intermedi: prima suite completa da 82 test con tre fallimenti UI. Corretti messaggio di esito che poteva coprire una scheda, errore rinomina duplicato tra dialogo e contenuto e selettore del test foto che cercava nell'albero semantico unito anziché nel figlio immagine. Successivi 16 test mirati superati. Una build successiva ha incontrato una cache KSP incrementale incoerente (`Number of loaded files in snapshots differs`): ripetuta con `-Pksp.incremental=false` soltanto nella riga di comando, senza modifiche globali o Gradle. Corretto inoltre il tipo dell'iniezione repository nel nuovo test di errore di lettura. La suite finale completa da 85 test è riuscita; nessuna asserzione rimossa o prova disabilitata.
+
+Gli otto avvisi lint sono i sei della baseline più due `UseKtx` già presenti sulle Bitmap. I due controlli custom Lifecycle incompatibili rimangono non eseguiti; ciò limita la copertura lint. Nessuna modifica TLS o nuova dipendenza. Controllati diff/file candidati e pattern noti di segreti: soltanto sorgenti, XML e documentazione; nessun database, foto, APK, coordinata personale, chiave o configurazione locale. Il controllo euristico non è un audit assoluto dei segreti.
+
+### Limiti e preparazione alla fase 5
+
+Il Galaxy A54 resta il dispositivo principale per il collaudo manuale. **Nessuna prova fisica della fase 4 eseguita dall'agente**: il telefono non è collegato. Il collaudo comunicato dal proprietario riguarda la fase 3. Restano da verificare la consultazione con dati reali sul telefono, accessibilità TalkBack, API 24, archivi molto grandi e prestazioni misurate. Il catalogo è caricato in memoria per la Alpha personale; non sono stati introdotti paging o indici non necessari senza una misura che li giustifichi. Nessuna nuova migrazione di schema da provare.
+
+La fase 4 prepara il successivo contesto geografico; **fase 5 non avviata**. Nessuna nuova richiesta di posizione, riconoscimento automatico o coordinata acquisita. Backup manuale ancora assente: aggiornare il Galaxy senza disinstallare o cancellare i dati, conservando la chiave debug locale fuori dal repository. Nessun APK, screenshot, database, foto o chiave destinati alla pubblicazione.

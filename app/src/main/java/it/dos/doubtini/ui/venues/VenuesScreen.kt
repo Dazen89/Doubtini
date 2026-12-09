@@ -1,22 +1,33 @@
 package it.dos.doubtini.ui.venues
 
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import it.dos.doubtini.R
+import it.dos.doubtini.ui.browse.*
 import it.dos.doubtini.ui.components.EmptyState
-import it.dos.doubtini.ui.components.ScreenContent
 
 @Composable
-fun VenuesScreen(hasVenues: Boolean = false, onOpenDiary: () -> Unit = {}) {
-    ScreenContent {
-        Text(stringResource(R.string.venues_description),
-            style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        EmptyState(R.drawable.ic_venues,
-            stringResource(if (hasVenues) R.string.venue_archive_title else R.string.venues_empty_title),
-            stringResource(if (hasVenues) R.string.venue_archive_description else R.string.venues_empty_description))
-        if (hasVenues) OutlinedButton(onClick = onOpenDiary) { Text(stringResource(R.string.diary_open)) }
+fun VenuesScreen(state: BrowseState, model: BrowseViewModel, onOpen: (String) -> Unit) {
+    BrowseList("venues_list") {
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.venues_description))
+                OutlinedTextField(state.criteria.venueQuery,
+                    onValueChange = { value -> model.change { it.copy(venueQuery = value) } },
+                    label = { Text(stringResource(R.string.search_venues)) }, singleLine = true,
+                    modifier = Modifier.fillMaxWidth().testTag("venue_search"))
+            }
+        }
+        if (state.index.venues.isEmpty()) item {
+            EmptyState(R.drawable.ic_venues, stringResource(R.string.venues_empty_title), stringResource(R.string.venues_empty_description))
+        } else if (state.venues.isEmpty()) item {
+            NoResults { model.change { it.copy(venueQuery = "") } }
+        } else items(state.venues, key = { it.venue.id }) { row -> VenueCard(row) { onOpen(row.venue.id) } }
     }
 }

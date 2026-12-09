@@ -36,7 +36,12 @@ interface DiaryRepository {
     fun observeProductContexts(productId: String): Flow<List<ProductContextStatistics>>
     fun observeVenueStatistics(venueId: String): Flow<VenueStatistics>
 
-    /** The caller must obtain explicit confirmation; the venue management UI belongs to phase 4. */
-    suspend fun deleteVenue(id: String)
+    fun observeCatalog(): Flow<CatalogSnapshot>
+    suspend fun renameProduct(id: String, name: String, expectedUpdatedAt: Long)
+    suspend fun renameVenue(id: String, name: String, expectedUpdatedAt: Long)
+
+    /** UI callers pass the version and count shown in their explicit confirmation. */
+    suspend fun deleteVenue(id: String, expectedUpdatedAt: Long? = null,
+        expectedExperienceCount: Long? = null): WriteOutcome
     // Deliberately no product deletion API, including for unused products.
 }

@@ -18,6 +18,12 @@ internal interface VenueDao {
     @Query("SELECT * FROM venues ORDER BY name COLLATE NOCASE, id")
     fun observeAll(): Flow<List<VenueEntity>>
 
+    @Query("SELECT * FROM venues ORDER BY name COLLATE NOCASE, id")
+    suspend fun getAll(): List<VenueEntity>
+
+    @Query("UPDATE venues SET name = :name, updated_at = :updatedAt WHERE id = :id AND updated_at = :expectedUpdatedAt")
+    suspend fun rename(id: String, name: String, updatedAt: Long, expectedUpdatedAt: Long): Int
+
     @Query("DELETE FROM venues WHERE id = :id")
     suspend fun deleteById(id: String)
 }

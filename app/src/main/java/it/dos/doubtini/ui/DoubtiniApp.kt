@@ -24,6 +24,8 @@ import it.dos.doubtini.DoubtiniApplication
 import it.dos.doubtini.R
 import it.dos.doubtini.data.storage.PrivatePhotoStorage
 import it.dos.doubtini.domain.DiaryRepository
+import it.dos.doubtini.domain.HistoryScope
+import it.dos.doubtini.ui.browse.*
 import it.dos.doubtini.ui.components.ScreenContent
 import it.dos.doubtini.ui.diary.*
 import it.dos.doubtini.ui.experience.*
@@ -38,6 +40,18 @@ import kotlinx.coroutines.launch
 
 private const val DETAIL = "experience/{id}"
 private const val EDIT = "experience/{id}/edit"
+private const val PRODUCT = "product/{id}"
+private const val VENUE = "venue/{id}"
+private const val HISTORY = "history?productId={productId}&venueId={venueId}&withoutVenue={withoutVenue}"
+private const val NEW = "new_experience?productId={productId}&venueId={venueId}"
+
+private fun historyRoute(scope: HistoryScope): String = "history?" + listOfNotNull(
+    scope.productId?.let { "productId=$it" }, scope.venueId?.let { "venueId=$it" },
+    "withoutVenue=${scope.withoutVenue}").joinToString("&")
+
+private fun newExperienceRoute(productId: String? = null, venueId: String? = null): String =
+    "new_experience" + listOfNotNull(productId?.let { "productId=$it" }, venueId?.let { "venueId=$it" })
+        .joinToString("&").let { if (it.isEmpty()) "" else "?$it" }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -49,8 +63,8 @@ fun DoubtiniApp(
     val application = LocalContext.current.applicationContext as DoubtiniApplication
     val diaryRepository = repository ?: application.repository
     val photoStorage = photos ?: application.photoStorage
-    val diaryModel: DiaryViewModel = viewModel(factory = viewModelFactory {
-        initializer { DiaryViewModel(diaryRepository) }
+    val diaryModel: BrowseViewModel = viewModel(factory = viewModelFactory {
+        initializer { BrowseViewModel(diaryRepository, photoStorage) }
     })
     val diaryState by diaryModel.state.collectAsStateWithLifecycle()
     // Theme persistence remains scheduled for phase 6.
@@ -62,7 +76,7 @@ fun DoubtiniApp(
         val navController = rememberNavController()
         val backStackEntry by navController.currentBackStackEntryAsState()
         val route = backStackEntry?.destination?.route ?: Destination.HOME.route
-        val destination = Destination.entries.firstOrNull { it.route == route }
+        val destination = if (route == NEW) Destination.NEW_EXPERIENCE else Destination.entries.firstOrNull { it.route == route }
         val isMainDestination = destination in Destination.main
         val isEditor = route == EDIT || destination == Destination.NEW_EXPERIENCE
         var editorBack by remember { mutableStateOf<(() -> Unit)?>(null) }
@@ -73,6 +87,7 @@ fun DoubtiniApp(
         val savedMessage = stringResource(R.string.saved_message)
         val deletedMessage = stringResource(R.string.deleted_message)
         val cleanupMessage = stringResource(R.string.cleanup_pending_message)
+        val venueDeletedMessage = stringResource(R.string.venue_deleted)
         val notify: (String, Boolean) -> Unit = { message, pending ->
             scope.launch { snackbar.showSnackbar(if (pending) cleanupMessage else message) }
         }
@@ -89,23 +104,32 @@ fun DoubtiniApp(
             }
         }
         val openDiary = { navigateToMain(Destination.DIARY) }
+        val openProduct: (String) -> Unit = { navController.navigate("product/$it") { launchSingleTop = true } }
+        val openVenue: (String) -> Unit = { navController.navigate("venue/$it") { launchSingleTop = true } }
+        val openExperience: (String) -> Unit = { navController.navigate("experience/$it") { launchSingleTop = true } }
+        val openHistory: (HistoryScope) -> Unit = { navController.navigate(historyRoute(it)) { launchSingleTop = true } }
         val title = when (route) {
             DETAIL -> R.string.experience_detail_title
             EDIT -> R.string.edit_experience_title
+            PRODUCT -> R.string.product_detail_title
+            VENUE -> R.string.venue_detail_title
+            HISTORY -> R.string.history_title
             Destination.HOME.route -> R.string.app_name
             else -> destination?.title ?: R.string.app_name
         }
         Scaffold(
             modifier = Modifier.fillMaxSize(),
             containerColor = MaterialTheme.colorScheme.background,
-            snackbarHost = { if (!isEditor) SnackbarHost(snackbar) },
             topBar = {
+                Column {
                 TopAppBar(
                     title = { Text(stringResource(title)) },
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
                     navigationIcon = {
                         if (!isMainDestination) IconButton(onClick = {
-                            if (isEditor || route == DETAIL) editorBack?.invoke() else navController.popBackStack()
+                            val handler = editorBack
+                            if ((isEditor || route in setOf(DETAIL, PRODUCT, VENUE)) && handler != null) handler()
+                            else navController.popBackStack()
                         }) {
                             Icon(painterResource(R.drawable.ic_back), stringResource(R.string.navigate_back))
                         }
@@ -118,6 +142,9 @@ fun DoubtiniApp(
                         }
                     },
                 )
+                // Reserve measured space for messages so rapid navigation cannot put a card or action under one.
+                if (!isEditor) SnackbarHost(snackbar)
+                }
             },
             bottomBar = {
                 if (isMainDestination) NavigationBar(
@@ -150,34 +177,40 @@ fun DoubtiniApp(
                 composable(Destination.HOME.route) {
                     MainLoadState(diaryState, diaryModel::retry) {
                         HomeScreen(
+                            diaryState, diaryModel,
                             onOpenProducts = { navigateToMain(Destination.PRODUCTS) },
                             onOpenVenues = { navigateToMain(Destination.VENUES) },
-                            hasExperiences = diaryState.entries.isNotEmpty(), onOpenDiary = openDiary,
+                            onOpenDiary = openDiary, onProduct = openProduct, onVenue = openVenue, onExperience = openExperience,
                         )
                     }
                 }
                 composable(Destination.PRODUCTS.route) {
                     MainLoadState(diaryState, diaryModel::retry) {
-                        ProductsScreen(diaryState.products.isNotEmpty(), openDiary)
+                        ProductsScreen(diaryState, diaryModel, openProduct)
                     }
                 }
                 composable(Destination.VENUES.route) {
                     MainLoadState(diaryState, diaryModel::retry) {
-                        VenuesScreen(diaryState.venues.isNotEmpty(), openDiary)
+                        VenuesScreen(diaryState, diaryModel, openVenue)
                     }
                 }
                 composable(Destination.DIARY.route) {
                     MainLoadState(diaryState, diaryModel::retry) {
-                        DiaryScreen(diaryState) { navController.navigate("experience/$it") }
+                        DiaryScreen(diaryState.index, diaryState.criteria.diary, diaryState.diary, diaryModel,
+                            diaryModel::changeDiary, openExperience)
                     }
                 }
                 composable(Destination.SETTINGS.route) {
                     SettingsScreen(themeMode, onThemeModeChange = { themeMode = it })
                 }
-                composable(Destination.NEW_EXPERIENCE.route) { entry ->
+                composable(NEW, arguments = listOf(
+                    navArgument("productId") { type = NavType.StringType; nullable = true; defaultValue = null },
+                    navArgument("venueId") { type = NavType.StringType; nullable = true; defaultValue = null },
+                )) { entry ->
                     val model: ExperienceEditorViewModel = viewModel(viewModelStoreOwner = entry,
                         factory = viewModelFactory { initializer {
-                            ExperienceEditorViewModel(diaryRepository, photoStorage, createSavedStateHandle())
+                            ExperienceEditorViewModel(diaryRepository, photoStorage, createSavedStateHandle(),
+                                initialProductId = entry.arguments?.getString("productId"), initialVenueId = entry.arguments?.getString("venueId"))
                         } })
                     ExperienceEditorScreen(model, registerEditorBack,
                         onSaved = { id, pending ->
@@ -218,13 +251,49 @@ fun DoubtiniApp(
                             if (pending) notify(cleanupMessage, true)
                         })
                 }
+                composable(PRODUCT, arguments = listOf(navArgument("id") { type = NavType.StringType })) { entry ->
+                    val id = requireNotNull(entry.arguments?.getString("id"))
+                    val management: CatalogManagementViewModel = viewModel(viewModelStoreOwner = entry,
+                        factory = viewModelFactory { initializer { CatalogManagementViewModel(diaryRepository, id, true) } })
+                    MainLoadState(diaryState, diaryModel::retry) {
+                        ProductDetailScreen(diaryState, diaryModel, management, registerEditorBack,
+                            onBack = { navController.popBackStack() }, onHistory = openHistory,
+                            onNew = { navController.navigate(newExperienceRoute(productId = id)) })
+                    }
+                }
+                composable(VENUE, arguments = listOf(navArgument("id") { type = NavType.StringType })) { entry ->
+                    val id = requireNotNull(entry.arguments?.getString("id"))
+                    val management: CatalogManagementViewModel = viewModel(viewModelStoreOwner = entry,
+                        factory = viewModelFactory { initializer { CatalogManagementViewModel(diaryRepository, id, false) } })
+                    MainLoadState(diaryState, diaryModel::retry) {
+                        VenueDetailScreen(diaryState, diaryModel, management, registerEditorBack,
+                            onBack = { navController.popBackStack() }, onHistory = openHistory,
+                            onNew = { navController.navigate(newExperienceRoute(venueId = id)) },
+                            onExperience = openExperience, onProduct = openProduct,
+                            onDeleted = { pending -> navController.popBackStack(); notify(venueDeletedMessage, pending) })
+                    }
+                }
+                composable(HISTORY, arguments = listOf(
+                    navArgument("productId") { type = NavType.StringType; nullable = true; defaultValue = null },
+                    navArgument("venueId") { type = NavType.StringType; nullable = true; defaultValue = null },
+                    navArgument("withoutVenue") { type = NavType.BoolType; defaultValue = false },
+                )) { entry ->
+                    val scope = HistoryScope(entry.arguments?.getString("productId"), entry.arguments?.getString("venueId"),
+                        entry.arguments?.getBoolean("withoutVenue") == true)
+                    val history: HistoryViewModel = viewModel(viewModelStoreOwner = entry,
+                        factory = viewModelFactory { initializer { HistoryViewModel(diaryModel.state, scope) } })
+                    val state by history.state.collectAsStateWithLifecycle()
+                    MainLoadState(diaryState, diaryModel::retry) {
+                        DiaryScreen(diaryState.index, state.filter, state.results, diaryModel, history::change, openExperience, scope)
+                    }
+                }
             }
         }
     }
 }
 
 @Composable
-private fun MainLoadState(state: DiaryUiState, retry: () -> Unit, content: @Composable () -> Unit) {
+private fun MainLoadState(state: BrowseState, retry: () -> Unit, content: @Composable () -> Unit) {
     when {
         state.loading -> ScreenContent { LinearProgressIndicator(Modifier.fillMaxWidth()) }
         state.error -> ScreenContent {
@@ -239,5 +308,5 @@ private fun MainLoadState(state: DiaryUiState, retry: () -> Unit, content: @Comp
 @Preview(name = "Scuro", showBackground = true, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun DoubtiniAppPreview() {
-    DoubtiniTheme { HomeScreen({}, {}) }
+    DoubtiniTheme { ScreenContent { Text(stringResource(R.string.home_headline)) } }
 }

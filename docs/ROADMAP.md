@@ -2,7 +2,7 @@
 
 Revisione 1.1 – 2026-12-04
 
-**Fasi 0–3 completate.** Fase 0 verificata il 2026-12-04, fase 1 il 2026-12-07, fasi 2 e 3 il 2026-12-08, con attribuzione delle prove e limiti nel [README](../README.md). Le fasi 4–7 non sono state avviate. Il Samsung Galaxy A54 è il riferimento principale per verifiche manuali; priorità a una Alpha funzionale, stabile e capace di conservare i dati, senza rifiniture estetiche non necessarie. Ogni fase termina con verifiche, documentazione e, dal 2026-12-08, commit/push autorizzati delle sole fasi completate e controllate. Non avviare automaticamente la successiva.
+**Fasi 0–4 completate.** Fase 0 verificata il 2026-12-04, fase 1 il 2026-12-07, fasi 2 e 3 il 2026-12-08, fase 4 il 2026-12-09, con attribuzione delle prove e limiti nel [README](../README.md). Le fasi 5–7 non sono state avviate. Il Samsung Galaxy A54 è il riferimento principale per verifiche manuali; priorità a una Alpha funzionale, stabile e capace di conservare i dati, senza rifiniture estetiche non necessarie. Ogni fase termina con verifiche, documentazione e, dal 2026-12-08, commit/push autorizzati delle sole fasi completate e controllate. Non avviare automaticamente la successiva.
 
 | Fase | Obiettivo | Requisiti principali |
 |---|---|---|
@@ -10,7 +10,7 @@ Revisione 1.1 – 2026-12-04
 | 1 – Completata | Struttura Compose, tema Wine & Gold, navigazione e stati iniziali | UX-001/002/006, BRAND |
 | 2 – Completata | Room, modelli Product/Venue/Experience, DAO, repository, validazione e aggregazioni | FUN-005/006/011/013, DATABASE |
 | 3 – Completata | Registrazione, autocompletamento, modifica esperienza e foto | FUN-001/007/010/012/014/020, UX-012/013 |
-| 4 | Consultazione Bevande, Locali, Diario, ricerca e azioni di gestione | FUN-002/003/004/016/017/021, UX-004/007–012 |
+| 4 – Completata | Consultazione Bevande, Locali, Diario, ricerca e azioni di gestione | FUN-002/003/004/016/017/021, UX-004/007–012 |
 | 5 | Localizzazione in primo piano, Home contestuale e interruttore | FUN-008/009/022, UX-003/005 |
 | 6 | Backup, ripristino sostitutivo e impostazioni | FUN-018/019/022, UX-014 |
 | 7 | Collaudo integrato, rifiniture e APK | Tutti |
@@ -57,11 +57,21 @@ Build debug/release, 29 test unitari e **66 test strumentali finali su API 37 tu
 
 Prova manuale dell'agente sull'emulatore: selettore foto reale con etichetta sintetica leggibile, annullamento camera conservando la foto precedente, acquisizione della scena virtuale, salvataggio e dettaglio, riavvio del processo con dati/foto nuovamente leggibili. Galaxy A54 non collegato: collaudo fisico Samsung e vere etichette da eseguire; non verificati API 24/fallback reale, TalkBack, power-loss e upgrade da dati reali. Questi limiti sono distinti dai test automatici riusciti. Nessuna foto/database/credenziale o APK pubblicati.
 
-La fase 3 prepara una Alpha registrabile per collaudo sul Galaxy A54. La fase 4 è pronta a essere pianificata su questa base, ma non è stata avviata e richiede un nuovo incarico.
+Alla chiusura della fase 3, la fase 4 non era avviata e richiedeva un nuovo incarico; è stata poi autorizzata il 2026-12-09 e descritta sotto.
 
-### 4 – Consultazione
+Aggiornamento del proprietario comunicato il 2026-12-09: fase 3 installata e collaudata sul Galaxy A54. Superati registrazione di prodotto/locale nuovi ed esistenti, mezze stelle, esperienza senza locale, camera/galleria, persistenza di dati e foto alla riapertura, modifica voto e cancellazione singola. Verifiche manuali attribuite al proprietario; non ripetute dall'agente sul telefono. Il nuovo incarico autorizza ora esclusivamente la fase 4.
+
+### 4 – Consultazione (completata)
 
 Ricerca e filtri reali, conteggi, media e ultimo voto corretti nei diversi contesti, accesso storico filtrato. Diario cronologico con raggruppamento mensile. Rinomina prodotto/locale senza modificare ID. Cancellazione locale previa conferma con conteggio e rimozione delle sole esperienze e copie foto collegate. Prodotti senza esperienze conservati e senza rating fittizio. Nessun merge o delete prodotto.
+
+Stato di chiusura (2026-12-09), partendo da main pubblicato di fase 3 `0104efc`: cataloghi Bevande/Locali, dettagli e confronto per locale/null, ricerca nome/produttore e ordinamenti nome/media/conteggio, statistiche globali/contestuali derivate con SQL condiviso. Diario mensile per data di consumo, ricerca e filtri combinati categoria/locale/null/periodo/voto, anteprime private, storico vincolato e riuso edit/delete. Home con ricerca generale distinta e cinque consumi recenti, registrazione precompilata dai dettagli. Rinomine limitate al nome; eliminazione locale con controllo di versione/conteggio confermati, cascade e pulizia foto sicura, prodotti sempre conservati.
+
+Nessuna nuova dipendenza, migrazione o modifica a schema 1, ID app, nome DB, firma debug, backup disabilitato o icona launcher. Snapshot transazionale condiviso, filtri fuori dal thread principale e cache anteprime limitata; caricamenti/errori/vuoti distinti. Nomi e aggregazioni si aggiornano dopo scritture; errori di lettura consentono ritorno e nuovo tentativo.
+
+Build debug/release, 40 test unitari e **85 test strumentali finali su API 37 tutti superati**, nessun errore/saltato; tutte le regressioni precedenti incluse. Lint zero errori e otto avvisi preesistenti, con due controlli custom Lifecycle non caricati. Certificato APK locale coincidente con la baseline; ispezionate sette schermate di test con soli dati sintetici. Incidenti intermedi, comandi effettivi, scelte I4 e controllo di pubblicazione nel README e nei documenti tecnici.
+
+Nessuna prova fisica della fase 4: Galaxy A54 non collegato. Il collaudo fisico comunicato dal proprietario riguarda la fase 3. Non verificati API 24, TalkBack reale o prestazioni su grandi archivi; filtri di sessione non persistenti dopo morte del processo. Alpha pronta al collaudo della consultazione sul Galaxy. Fase 5 **non avviata**: nessuna acquisizione posizione o raccomandazione predittiva.
 
 ### 5 – Contesto geografico
 
